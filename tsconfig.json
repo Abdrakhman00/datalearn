@@ -18,9 +18,10 @@
         "name": "next"
       }
     ],
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+  "paths": {
+    "@/*": ["./src/*"],
+    "@content/*": ["./content/*"]
+  }
   },
   "include": [
     "next-env.d.ts",
