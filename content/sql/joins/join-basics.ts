@@ -19,12 +19,20 @@ const joinBasics: Lesson = {
       },
     },
     {
+      type: "text",
+      body: {
+        en: "Pick **INNER JOIN** and press **Play**. Read the explanation at the top at every step.",
+      },
+    },
+    {
       type: "widget",
       widgetId: "join-visualizer",
     },
     {
       type: "text",
-      body: { en: "Try each JOIN type and watch which rows survive." },
+      body: {
+        en: "Now try **LEFT JOIN**. Watch what happens to the user with no orders.",
+      },
     },
   ],
 };

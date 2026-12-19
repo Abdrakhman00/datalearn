@@ -6,16 +6,21 @@
   --color-accent-hover: #4338ca;
   --color-accent-soft: #eef2ff;
 
-  /* Result rows of the join visualizer fade/slide in. */
-  --animate-row-in: row-in 350ms ease-out both;
-  @keyframes row-in {
-    from {
+  /* New result rows slide in, then their highlight fades out. */
+  --animate-row-new: row-new 1400ms ease-out backwards;
+  @keyframes row-new {
+    0% {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateY(-8px);
+      background-color: var(--color-accent-soft);
     }
-    to {
+    25% {
       opacity: 1;
       transform: none;
+      background-color: var(--color-accent-soft);
+    }
+    100% {
+      background-color: transparent;
     }
   }
 

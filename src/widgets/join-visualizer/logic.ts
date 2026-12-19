@@ -1,5 +1,18 @@
-// Pure JOIN logic for the join-visualizer widget. No React, no side effects,
-// so it can be unit-tested directly.
+// Pure JOIN logic for the join-visualizer widget. No React, no side effects:
+// everything here can be unit-tested directly.
+//
+// Execution model (how a teacher explains it, not how a real engine optimizes):
+// - INNER / LEFT: walk the left table. For each left row, scan the right table.
+//   Each match adds one result row. No match: INNER skips, LEFT adds NULLs.
+// - RIGHT: mirror of LEFT, walking the right table.
+// - FULL OUTER: a LEFT pass, then a second pass adding right rows that never
+//   matched, with NULLs on the left.
+
+import { t, type TranslationKey } from "@/lib/i18n";
+import type { Locale } from "@/types/content";
+import type { Trace } from "@/widgets/_shared/types";
+
+// ---------------------------------------------------------------- types
 
 export type Cell = string | number | null;
 export type Row = Record<string, Cell>;
@@ -9,9 +22,17 @@ export interface Table {
   name: string;
   columns: string[];
   rows: Row[];
+  /** Used in narration ("user #4 Dana"). Defaults to the table name. */
+  singular?: string;
+  /** Column shown after "#". Defaults to the first column. */
+  idColumn?: string;
+  /** Human-friendly column, e.g. "name". Defaults to the second column. */
+  labelColumn?: string;
 }
 
 export type JoinType = "inner" | "left" | "right" | "full";
+export type Granularity = "row" | "comparison";
+export type Side = "left" | "right";
 
 export const JOIN_TYPES: readonly JoinType[] = ["inner", "left", "right", "full"];
 
@@ -22,116 +43,332 @@ export const JOIN_LABELS: Record<JoinType, string> = {
   full: "FULL OUTER JOIN",
 };
 
-/**
- * What happened to a source row:
- * - matched: it found at least one partner in the other table
- * - kept-unmatched: no partner, but the JOIN type keeps it (other side becomes NULL)
- * - excluded: no partner, and the JOIN type drops it
- */
-export type RowStatus = "matched" | "kept-unmatched" | "excluded";
+export type SourceRowStatus =
+  | "waiting" // not looked at yet
+  | "active" // being processed right now
+  | "matched" // found at least one partner
+  | "kept-with-null" // no partner, kept anyway; other side is NULL
+  | "skipped"; // no partner, not in the result
 
-export interface ResultColumn {
-  side: "left" | "right";
-  column: string;
-  /** Qualified name, e.g. "users.id". */
-  label: string;
-}
-
-export interface ResultRow {
-  /** One value per result column. Missing side = null (SQL NULL). */
+export interface JoinResultRow {
+  /** Left table columns, then right table columns. Missing side = null. */
   cells: Cell[];
-  /** Index of the source row in the left table, or null if none. */
-  leftIndex: number | null;
-  /** Index of the source row in the right table, or null if none. */
-  rightIndex: number | null;
-  kind: "matched" | "left-only" | "right-only";
+  /** Row index in the left table, or null for a NULL-filled left side. */
+  leftRowId: number | null;
+  rightRowId: number | null;
 }
 
-export interface JoinResult {
-  columns: ResultColumn[];
-  rows: ResultRow[];
-  leftStatus: RowStatus[];
-  rightStatus: RowStatus[];
+export interface FrameResultRow extends JoinResultRow {
+  /** True if this row was added in this frame. */
+  isNew: boolean;
 }
+
+export interface Comparison {
+  leftValue: Cell;
+  rightValue: Cell;
+  isMatch: boolean;
+}
+
+export interface NarrationPart {
+  key: TranslationKey;
+  vars?: Record<string, string | number>;
+}
+
+export interface JoinFrame {
+  phase: "intro" | "scan" | "second-pass" | "summary";
+  /** Table being walked in this frame (its active row gets the pointer). */
+  driver: Side;
+  /** Row index in the left table, or null. */
+  activeLeftRowId: number | null;
+  /** Row index in the right table, or null. */
+  activeRightRowId: number | null;
+  comparison: Comparison | null;
+  leftStatus: SourceRowStatus[];
+  rightStatus: SourceRowStatus[];
+  resultRows: FrameResultRow[];
+  /** One or more sentences; render with narrationText(). */
+  narration: NarrationPart[];
+}
+
+// ---------------------------------------------------------------- helpers
 
 /** SQL equality: NULL never equals anything, not even NULL. */
 function keysMatch(a: Cell | undefined, b: Cell | undefined): boolean {
   return a !== null && a !== undefined && b !== null && b !== undefined && a === b;
 }
 
+export function formatCell(value: Cell | undefined): string {
+  return value === null || value === undefined ? "NULL" : String(value);
+}
+
+function labelOf(table: Table, row: Row): string {
+  const col = table.labelColumn ?? table.columns[1] ?? table.columns[0];
+  return formatCell(row[col]);
+}
+
+function describeRow(table: Table, row: Row): string {
+  const idCol = table.idColumn ?? table.columns[0];
+  return `${table.singular ?? table.name} #${formatCell(row[idCol])} ${labelOf(table, row)}`;
+}
+
+function makeCells(left: Table, right: Table, li: number | null, ri: number | null): Cell[] {
+  const l = left.columns.map((c) => (li === null ? null : (left.rows[li][c] ?? null)));
+  const r = right.columns.map((c) => (ri === null ? null : (right.rows[ri][c] ?? null)));
+  return [...l, ...r];
+}
+
+/** Qualified result column names, e.g. ["users.id", "users.name", "orders.id", ...]. */
+export function resultColumns(left: Table, right: Table): string[] {
+  return [
+    ...left.columns.map((c) => `${left.name}.${c}`),
+    ...right.columns.map((c) => `${right.name}.${c}`),
+  ];
+}
+
+export function narrationText(parts: NarrationPart[], locale: Locale): string {
+  return parts.map((p) => t(locale, p.key, p.vars)).join(" ");
+}
+
+// ---------------------------------------------------------------- result
+
 /**
- * Join two tables. Result row order: left rows in order (each followed by
- * its matches in right-table order), then right rows with no match.
+ * The correct JOIN result, computed directly (no trace). Row order matches
+ * the trace: walk the driving table in order, matches in the other table's
+ * order; FULL appends never-matched right rows at the end.
  */
-export function computeJoin(
+export function computeJoinResult(
   left: Table,
   right: Table,
   leftKey: string,
   rightKey: string,
   type: JoinType,
-): JoinResult {
-  const keepLeft = type === "left" || type === "full";
-  const keepRight = type === "right" || type === "full";
+): JoinResultRow[] {
+  const out: JoinResultRow[] = [];
+  const add = (li: number | null, ri: number | null) =>
+    out.push({ cells: makeCells(left, right, li, ri), leftRowId: li, rightRowId: ri });
 
-  const columns: ResultColumn[] = [
-    ...left.columns.map((column) => ({
-      side: "left" as const,
-      column,
-      label: `${left.name}.${column}`,
-    })),
-    ...right.columns.map((column) => ({
-      side: "right" as const,
-      column,
-      label: `${right.name}.${column}`,
-    })),
-  ];
-
-  const leftNulls = left.columns.map((): Cell => null);
-  const rightNulls = right.columns.map((): Cell => null);
-  const leftCells = (r: Row) => left.columns.map((c) => r[c] ?? null);
-  const rightCells = (r: Row) => right.columns.map((c) => r[c] ?? null);
-
-  const rows: ResultRow[] = [];
-  const rightHasMatch = right.rows.map(() => false);
-
-  const leftStatus: RowStatus[] = left.rows.map((lRow, li) => {
-    let matched = false;
-    right.rows.forEach((rRow, ri) => {
-      if (!keysMatch(lRow[leftKey], rRow[rightKey])) return;
-      matched = true;
-      rightHasMatch[ri] = true;
-      rows.push({
-        cells: [...leftCells(lRow), ...rightCells(rRow)],
-        leftIndex: li,
-        rightIndex: ri,
-        kind: "matched",
-      });
+  if (type === "right") {
+    right.rows.forEach((r, ri) => {
+      const matches = left.rows.flatMap((l, li) => (keysMatch(l[leftKey], r[rightKey]) ? [li] : []));
+      if (matches.length) matches.forEach((li) => add(li, ri));
+      else add(null, ri);
     });
-    if (matched) return "matched";
-    if (!keepLeft) return "excluded";
-    rows.push({
-      cells: [...leftCells(lRow), ...rightNulls],
-      leftIndex: li,
-      rightIndex: null,
-      kind: "left-only",
+    return out;
+  }
+
+  const rightMatched = right.rows.map(() => false);
+  left.rows.forEach((l, li) => {
+    const matches = right.rows.flatMap((r, ri) => (keysMatch(l[leftKey], r[rightKey]) ? [ri] : []));
+    matches.forEach((ri) => {
+      rightMatched[ri] = true;
+      add(li, ri);
     });
-    return "kept-unmatched";
+    if (!matches.length && type !== "inner") add(li, null);
   });
-
-  const rightStatus: RowStatus[] = right.rows.map((rRow, ri) => {
-    if (rightHasMatch[ri]) return "matched";
-    if (!keepRight) return "excluded";
-    rows.push({
-      cells: [...leftNulls, ...rightCells(rRow)],
-      leftIndex: null,
-      rightIndex: ri,
-      kind: "right-only",
+  if (type === "full") {
+    rightMatched.forEach((matched, ri) => {
+      if (!matched) add(null, ri);
     });
-    return "kept-unmatched";
-  });
-
-  return { columns, rows, leftStatus, rightStatus };
+  }
+  return out;
 }
+
+// ---------------------------------------------------------------- trace
+
+const GOAL_KEY: Record<JoinType, TranslationKey> = {
+  inner: "join.narr.goal.inner",
+  left: "join.narr.goal.left",
+  right: "join.narr.goal.right",
+  full: "join.narr.goal.full",
+};
+
+const SUMMARY_KEY: Record<JoinType, TranslationKey> = {
+  inner: "join.narr.summary.inner",
+  left: "join.narr.summary.left",
+  right: "join.narr.summary.right",
+  full: "join.narr.summary.full",
+};
+
+export function buildJoinTrace(
+  left: Table,
+  right: Table,
+  leftKey: string,
+  rightKey: string,
+  type: JoinType,
+  granularity: Granularity = "row",
+): Trace<JoinFrame> {
+  const driver: Side = type === "right" ? "right" : "left";
+  const other: Side = driver === "left" ? "right" : "left";
+  const tables = { left, right };
+  const keys = { left: leftKey, right: rightKey };
+  const D = tables[driver];
+  const O = tables[other];
+  const dKey = keys[driver];
+  const oKey = keys[other];
+  const keepDriving = type !== "inner";
+
+  const status: Record<Side, SourceRowStatus[]> = {
+    left: left.rows.map(() => "waiting"),
+    right: right.rows.map(() => "waiting"),
+  };
+  const results: JoinResultRow[] = [];
+  let newFrom = 0; // results added since the last frame are "new"
+  const frames: JoinFrame[] = [];
+
+  const baseVars = {
+    join: JOIN_LABELS[type],
+    left: left.name,
+    right: right.name,
+    driver: D.name,
+    other: O.name,
+    driverKey: dKey,
+    otherKey: oKey,
+  };
+  const n = (key: TranslationKey, vars: Record<string, string | number> = {}): NarrationPart => ({
+    key,
+    vars: { ...baseVars, ...vars },
+  });
+
+  /** Map (driving row, other row) indexes to left/right. */
+  const ids = (d: number | null, o: number | null) =>
+    driver === "left"
+      ? { activeLeftRowId: d, activeRightRowId: o }
+      : { activeLeftRowId: o, activeRightRowId: d };
+
+  const addResult = (li: number | null, ri: number | null) =>
+    results.push({ cells: makeCells(left, right, li, ri), leftRowId: li, rightRowId: ri });
+  const addDriven = (d: number, o: number | null) =>
+    driver === "left" ? addResult(d, o) : addResult(o, d);
+
+  const push = (
+    phase: JoinFrame["phase"],
+    frameDriver: Side,
+    active: { activeLeftRowId: number | null; activeRightRowId: number | null },
+    comparison: Comparison | null,
+    narration: NarrationPart[],
+  ) => {
+    frames.push({
+      phase,
+      driver: frameDriver,
+      ...active,
+      comparison,
+      leftStatus: [...status.left],
+      rightStatus: [...status.right],
+      resultRows: results.map((r, i) => ({ ...r, isNew: i >= newFrom })),
+      narration,
+    });
+    newFrom = results.length;
+  };
+
+  // Intro
+  push("intro", driver, ids(null, null), null, [n("join.narr.intro"), n(GOAL_KEY[type])]);
+
+  // Main pass over the driving table
+  D.rows.forEach((dRow, di) => {
+    const dVal = dRow[dKey] ?? null;
+    const rowVars = { row: describeRow(D, dRow), label: labelOf(D, dRow), value: formatCell(dVal) };
+    const take = n("join.narr.take", rowVars);
+
+    // No partner found: keep with NULLs or skip, depending on JOIN type.
+    const decide = (): NarrationPart => {
+      if (keepDriving) {
+        addDriven(di, null);
+        status[driver][di] = "kept-with-null";
+        return n("join.narr.keep", rowVars);
+      }
+      status[driver][di] = "skipped";
+      return n("join.narr.skip", rowVars);
+    };
+
+    if (granularity === "row") {
+      const matches = O.rows.flatMap((oRow, oi) => (keysMatch(dVal, oRow[oKey]) ? [oi] : []));
+      let narration: NarrationPart[];
+      if (matches.length) {
+        matches.forEach((oi) => {
+          addDriven(di, oi);
+          status[other][oi] = "matched";
+        });
+        status[driver][di] = "matched";
+        const list = matches.map((oi) => describeRow(O, O.rows[oi])).join(", ");
+        narration = [
+          take,
+          matches.length === 1
+            ? n("join.narr.foundOne", { ...rowVars, match: list })
+            : n("join.narr.foundMany", { ...rowVars, count: matches.length, matches: list }),
+        ];
+      } else {
+        narration = [take, n("join.narr.noneFound", rowVars), decide()];
+      }
+      push("scan", driver, ids(di, null), null, narration);
+      return;
+    }
+
+    // granularity === "comparison": one frame per single comparison
+    status[driver][di] = "active";
+    let anyMatch = false;
+    O.rows.forEach((oRow, oi) => {
+      const oVal = oRow[oKey] ?? null;
+      const isMatch = keysMatch(dVal, oVal);
+      if (isMatch) {
+        anyMatch = true;
+        addDriven(di, oi);
+        status[other][oi] = "matched";
+      }
+      if (anyMatch && oi === O.rows.length - 1) status[driver][di] = "matched";
+      const comparison: Comparison =
+        driver === "left"
+          ? { leftValue: dVal, rightValue: oVal, isMatch }
+          : { leftValue: oVal, rightValue: dVal, isMatch };
+      const cmpVars = {
+        ...rowVars,
+        a: formatCell(dVal),
+        b: formatCell(oVal),
+        match: describeRow(O, oRow),
+      };
+      const parts = [n(isMatch ? "join.narr.compareMatch" : "join.narr.compareNoMatch", cmpVars)];
+      if (oi === 0) parts.unshift(take);
+      push("scan", driver, ids(di, oi), comparison, parts);
+    });
+    if (!anyMatch) {
+      const parts = [n("join.narr.checkedAll", rowVars), decide()];
+      if (O.rows.length === 0) parts.unshift(take);
+      push("scan", driver, ids(di, null), null, parts);
+    }
+  });
+
+  // FULL OUTER: second pass over right rows that never matched
+  if (type === "full") {
+    const unmatched = right.rows.flatMap((_, ri) => (status.right[ri] === "waiting" ? [ri] : []));
+    push(
+      "second-pass",
+      "right",
+      { activeLeftRowId: null, activeRightRowId: null },
+      null,
+      [n(unmatched.length ? "join.narr.secondPass" : "join.narr.secondPassNone")],
+    );
+    unmatched.forEach((ri) => {
+      const row = right.rows[ri];
+      addResult(null, ri);
+      status.right[ri] = "kept-with-null";
+      push("second-pass", "right", { activeLeftRowId: null, activeRightRowId: ri }, null, [
+        n("join.narr.secondPassRow", { row: describeRow(right, row), label: labelOf(right, row) }),
+      ]);
+    });
+  }
+
+  // Summary: anything never reached is not in the result
+  for (const side of ["left", "right"] as const) {
+    status[side] = status[side].map((s) => (s === "waiting" ? "skipped" : s));
+  }
+  push("summary", driver, ids(null, null), null, [
+    n("join.narr.summary", { count: results.length }),
+    n(SUMMARY_KEY[type]),
+  ]);
+
+  return { frames };
+}
+
+// ---------------------------------------------------------------- SQL
 
 export interface SqlNames {
   left?: string;
