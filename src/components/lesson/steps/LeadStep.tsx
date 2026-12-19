@@ -11,10 +11,10 @@ export default function LeadStep({
 }) {
   return (
     <div className="rounded-xl bg-accent-soft p-6">
-      <p className="text-lg font-semibold text-zinc-900">
+      <p className="text-lg font-semibold text-fg">
         {getLocalized(step.title, locale)}
       </p>
-      <p className="mt-2 text-zinc-700">{getLocalized(step.description, locale)}</p>
+      <p className="mt-2 text-fg">{getLocalized(step.description, locale)}</p>
       <p className="mt-4 text-xs font-medium uppercase tracking-wider text-accent">
         {t(locale, "lesson.leadPlaceholder")}
       </p>

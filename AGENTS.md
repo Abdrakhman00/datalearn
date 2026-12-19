@@ -52,6 +52,10 @@ Target audience: beginners and people preparing for data analyst interviews.
 - Mobile-first. Every screen must work at 375px width.
 - Clean and minimal: lots of white space, one accent color, readable type.
 - Tailwind only. No UI libraries unless I approve.
+- Approved: lucide-react for icons. Fonts via next/font (Geist, Geist Mono).
+- Design tokens (colors, radius, shadows) live as CSS variables in
+  src/app/globals.css. Components use tokens, not raw hex values.
+- Light and dark themes supported.
 - Animations must be smooth on mobile; prefer CSS transitions.
 
 ## How you work

@@ -34,7 +34,7 @@ export default function LessonSidebar({
 
   const list = (
     <nav aria-label={t(locale, "lesson.lessons")}>
-      <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+      <p className="text-xs font-medium uppercase tracking-wider text-fg-muted">
         {moduleTitle}
       </p>
       <ol className="mt-3 space-y-1">
@@ -50,14 +50,14 @@ export default function LessonSidebar({
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
                   current
                     ? "bg-accent-soft font-medium text-accent"
-                    : "text-zinc-700 hover:bg-zinc-50"
+                    : "text-fg hover:bg-surface-muted"
                 }`}
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${
                     done
-                      ? "bg-accent text-white"
-                      : "border border-zinc-300 text-zinc-500"
+                      ? "bg-accent text-accent-fg"
+                      : "border border-line-strong text-fg-muted"
                   }`}
                 >
                   {done ? (
@@ -83,7 +83,7 @@ export default function LessonSidebar({
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between rounded-lg border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700"
+          className="flex w-full items-center justify-between rounded-lg border border-line px-4 py-3 text-sm font-medium text-fg"
         >
           {t(locale, "lesson.lessons")}
           <span aria-hidden>☰</span>
@@ -91,15 +91,15 @@ export default function LessonSidebar({
         {open && (
           <div className="fixed inset-0 z-40" role="dialog" aria-modal="true">
             <div
-              className="absolute inset-0 bg-zinc-900/30"
+              className="absolute inset-0 bg-black/40"
               onClick={() => setOpen(false)}
             />
-            <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-white p-5 shadow-xl">
+            <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-surface p-5 shadow-xl">
               <div className="mb-4 flex justify-end">
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded px-2 py-1 text-sm text-zinc-500 hover:text-zinc-900"
+                  className="rounded px-2 py-1 text-sm text-fg-muted hover:text-fg"
                 >
                   {t(locale, "lesson.closeMenu")} ✕
                 </button>

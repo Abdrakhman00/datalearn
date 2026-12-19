@@ -91,7 +91,7 @@ function renderInline(text: string): ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.9em] text-zinc-800"
+          className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-fg"
         >
           {part.slice(1, -1)}
         </code>
@@ -99,7 +99,7 @@ function renderInline(text: string): ReactNode[] {
     }
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={i} className="font-semibold text-zinc-900">
+        <strong key={i} className="font-semibold text-fg">
           {part.slice(2, -2)}
         </strong>
       );
@@ -122,7 +122,7 @@ function renderBlock(block: Block, key: number): ReactNode {
       // Lesson pages already have an <h1>: # and ## become <h2>, ### becomes <h3>.
       const Tag = block.level === 3 ? "h3" : "h2";
       return (
-        <Tag key={key} className={`${styles[block.level]} mt-8 text-zinc-900 first:mt-0`}>
+        <Tag key={key} className={`${styles[block.level]} mt-8 text-fg first:mt-0`}>
           {renderInline(block.text)}
         </Tag>
       );
@@ -135,7 +135,7 @@ function renderBlock(block: Block, key: number): ReactNode {
       return (
         <Tag
           key={key}
-          className={`space-y-1 pl-6 ${block.kind === "ul" ? "list-disc" : "list-decimal"} marker:text-zinc-400`}
+          className={`space-y-1 pl-6 ${block.kind === "ul" ? "list-disc" : "list-decimal"} marker:text-fg-muted`}
         >
           {block.items.map((item, i) => (
             <li key={i}>{renderInline(item)}</li>
@@ -148,7 +148,7 @@ function renderBlock(block: Block, key: number): ReactNode {
         <pre
           key={key}
           data-lang={block.lang || undefined}
-          className="overflow-x-auto rounded-xl bg-zinc-900 p-4 text-sm leading-6 text-zinc-100"
+          className="overflow-x-auto rounded-xl border border-line bg-code p-4 text-sm leading-6 text-code-fg"
         >
           <code className="font-mono">{block.code}</code>
         </pre>
@@ -165,7 +165,7 @@ export default function TextStep({
 }) {
   const blocks = parseBlocks(getLocalized(step.body, locale));
   return (
-    <div className="space-y-5 text-[1.0625rem] leading-8 text-zinc-700">
+    <div className="space-y-5 text-[1.0625rem] leading-8 text-fg">
       {blocks.map(renderBlock)}
     </div>
   );

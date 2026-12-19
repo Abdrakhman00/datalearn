@@ -6,16 +6,16 @@ import type { Locale } from "@/types/content";
 
 export default function Header({ locale }: { locale: Locale }) {
   return (
-    <header className="border-b border-zinc-100">
+    <header className="border-b border-line">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link
           href={`/${locale}`}
-          className="text-lg font-semibold tracking-tight text-zinc-900"
+          className="text-lg font-semibold tracking-tight text-fg"
         >
           Data<span className="text-accent">Learn</span>
         </Link>
-        <nav className="flex items-center gap-6 text-sm text-zinc-600">
-          <Link href={`/${locale}#tracks`} className="hover:text-zinc-900">
+        <nav className="flex items-center gap-6 text-sm text-fg-muted">
+          <Link href={`/${locale}#tracks`} className="hover:text-fg">
             {t(locale, "nav.tracks")}
           </Link>
           {/* usePathname may suspend under Cache Components for unknown params. */}

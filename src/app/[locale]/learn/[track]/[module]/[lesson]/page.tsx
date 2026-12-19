@@ -73,7 +73,7 @@ export default async function LessonPage({ params }: Props) {
         <p className="text-sm font-medium text-accent">
           {getLocalized(track.title, locale)} · {getLocalized(mod.title, locale)}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
           {getLocalized(lesson.title, locale)}
         </h1>
 

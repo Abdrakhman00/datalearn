@@ -10,11 +10,11 @@ export default function QuizStep({
   locale: Locale;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-zinc-300 p-6">
-      <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+    <div className="rounded-xl border border-dashed border-line-strong p-6">
+      <p className="text-xs font-medium uppercase tracking-wider text-fg-muted">
         {t(locale, "lesson.quizPlaceholder")}
       </p>
-      <p className="mt-2 font-medium text-zinc-900">
+      <p className="mt-2 font-medium text-fg">
         {getLocalized(step.question, locale)}
       </p>
     </div>

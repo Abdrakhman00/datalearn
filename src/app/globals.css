@@ -1,11 +1,118 @@
 @import "tailwindcss";
 
-@theme {
-  /* One accent color for the whole site. */
-  --color-accent: #4f46e5;
-  --color-accent-hover: #4338ca;
-  --color-accent-soft: #eef2ff;
+/* Class-based dark mode: <html class="dark"> (set by src/lib/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* ------------------------------------------------------------------ tokens
+   Components use these through Tailwind utilities (bg-canvas, text-fg-muted,
+   border-line, bg-matched-soft, ...), never raw hex values.
+   Green / amber / grey (matched / kept / skipped) are reserved for JOIN row
+   statuses — never use them as decoration. */
+
+:root {
+  --canvas: #faf9f7;
+  --surface: #ffffff;
+  --surface-muted: #f3f2ee;
+  --line: #e7e5e0;
+  --line-strong: #d3d0c8;
+  --fg: #18181b;
+  --fg-muted: #5c5c66;
+
+  --accent: #3b5bdb;
+  --accent-hover: #2f4ac0;
+  --accent-soft: #eef1fd;
+  --accent-fg: #ffffff;
+
+  --matched: #15803d;
+  --matched-soft: #eaf7ef;
+  --kept: #b45309;
+  --kept-soft: #fdf4e4;
+  --skipped: #6b6b74;
+  --skipped-soft: #f1f0ec;
+  --on-status: #ffffff;
+  --null: #dc2626;
+
+  --code: #111827;
+  --code-fg: #e5e7eb;
+  --code-keyword: #a5b4fc;
+
+  --dot: #dcd9d1;
+
+  --elev-soft: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 3px rgb(24 24 27 / 0.06);
+  --elev-lifted: 0 2px 4px rgb(24 24 27 / 0.04), 0 8px 24px rgb(24 24 27 / 0.08);
+}
+
+.dark {
+  --canvas: #0b0f17;
+  --surface: #121826;
+  --surface-muted: #182132;
+  --line: #243044;
+  --line-strong: #33415a;
+  --fg: #e6e9f0;
+  --fg-muted: #9aa4b5;
+
+  --accent: #7b93ff;
+  --accent-hover: #9aadff;
+  --accent-soft: #1a2342;
+  --accent-fg: #0b0f17;
+
+  --matched: #4ade80;
+  --matched-soft: #0f2a1c;
+  --kept: #fbbf24;
+  --kept-soft: #2d2208;
+  --skipped: #8e97a8;
+  --skipped-soft: #1a2130;
+  --on-status: #0b0f17;
+  --null: #f87171;
+
+  --code: #0a0e16;
+  --code-fg: #e5e7eb;
+  --code-keyword: #a5b4fc;
+
+  --dot: #1f2838;
+
+  --elev-soft: 0 1px 2px rgb(0 0 0 / 0.3);
+  --elev-lifted: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-matched: var(--matched);
+  --color-matched-soft: var(--matched-soft);
+  --color-kept: var(--kept);
+  --color-kept-soft: var(--kept-soft);
+  --color-skipped: var(--skipped);
+  --color-skipped-soft: var(--skipped-soft);
+  --color-on-status: var(--on-status);
+  --color-null: var(--null);
+
+  --color-code: var(--code);
+  --color-code-fg: var(--code-fg);
+  --color-code-keyword: var(--code-keyword);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 12px;
+  --radius-btn: 8px;
+
+  --shadow-soft: var(--elev-soft);
+  --shadow-lifted: var(--elev-lifted);
+}
+
+@theme {
   /* New result rows slide in, then their highlight fades out. */
   --animate-row-new: row-new 1400ms ease-out backwards;
   @keyframes row-new {
@@ -23,14 +130,26 @@
       background-color: transparent;
     }
   }
-
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
-    monospace;
 }
 
-body {
-  background: #ffffff;
-  color: var(--color-zinc-900);
+/* Subtle dot grid, used in the hero only. */
+@utility dot-grid {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* ------------------------------------------------------------------ base */
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+  }
+  body {
+    background-color: var(--canvas);
+    color: var(--fg);
+  }
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--fg);
+  }
 }

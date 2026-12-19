@@ -23,7 +23,7 @@ export interface StepPlayerProps {
 }
 
 const btn =
-  "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium text-zinc-700 transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none";
+  "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-fg transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none";
 
 export default function StepPlayer({
   totalSteps,
@@ -118,7 +118,7 @@ export default function StepPlayer({
             type="button"
             onClick={togglePlay}
             aria-pressed={playing}
-            className={`${btn} min-w-24 border-accent bg-accent text-white hover:bg-accent-hover hover:text-white`}
+            className={`${btn} min-w-24 border-accent bg-accent text-accent-fg hover:bg-accent-hover hover:text-accent-fg`}
           >
             <span aria-hidden>{playing ? "❚❚" : "▶"}</span>
             {label(playing ? "player.pause" : "player.play")}
@@ -137,7 +137,7 @@ export default function StepPlayer({
               onClick={() => setSpeed(s)}
               aria-pressed={speed === s}
               className={`h-8 rounded-md px-2.5 font-mono text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none ${
-                speed === s ? "bg-accent-soft text-accent" : "text-zinc-500 hover:text-zinc-900"
+                speed === s ? "bg-accent-soft text-accent" : "text-fg-muted hover:text-fg"
               }`}
             >
               {s}x
@@ -149,18 +149,18 @@ export default function StepPlayer({
       <div className="flex items-center gap-3">
         {/* Click to jump. Keyboard users have ← → instead. */}
         <div aria-hidden onClick={onBarClick} className="flex-1 cursor-pointer py-2">
-          <div className="h-2 overflow-hidden rounded-full bg-zinc-100">
+          <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
             <div
               className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
-        <span className="shrink-0 text-xs tabular-nums text-zinc-500">
+        <span className="shrink-0 text-xs tabular-nums text-fg-muted">
           {t(locale, "player.stepOf", { current: currentStep + 1, total: totalSteps })}
         </span>
       </div>
-      <p className="hidden text-xs text-zinc-400 sm:block">{label("player.keyboardHint")}</p>
+      <p className="hidden text-xs text-fg-muted sm:block">{label("player.keyboardHint")}</p>
     </div>
   );
 }

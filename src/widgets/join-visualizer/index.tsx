@@ -46,20 +46,20 @@ const STATUS_MARK: Partial<
   matched: {
     icon: "✓",
     label: "join.status.matched",
-    badge: "bg-emerald-600 text-white",
-    row: "bg-emerald-50 text-emerald-950",
+    badge: "bg-matched text-on-status",
+    row: "bg-matched-soft text-fg",
   },
   "kept-with-null": {
     icon: "●",
     label: "join.status.kept",
-    badge: "bg-amber-500 text-white",
-    row: "bg-amber-50 text-amber-950",
+    badge: "bg-kept text-on-status",
+    row: "bg-kept-soft text-fg",
   },
   skipped: {
     icon: "✗",
     label: "join.status.skipped",
-    badge: "bg-zinc-200 text-zinc-500",
-    row: "text-zinc-400 opacity-60",
+    badge: "bg-skipped-soft text-skipped",
+    row: "text-skipped",
   },
 };
 
@@ -117,7 +117,7 @@ export default function JoinVisualizer({
 
   return (
     // tabIndex -1: clicking anywhere in the widget focuses it, enabling keyboard shortcuts.
-    <div ref={rootRef} tabIndex={-1} className="space-y-5 rounded-2xl border border-zinc-200 p-4 outline-none sm:p-6">
+    <div ref={rootRef} tabIndex={-1} className="space-y-5 rounded-2xl border border-line p-4 outline-none sm:p-6">
       {/* 1–2. JOIN type + granularity */}
       <div className="space-y-3">
         <div role="group" aria-label={t(locale, "join.typeGroup")} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -129,15 +129,15 @@ export default function JoinVisualizer({
               onClick={() => selectType(jt)}
               className={`rounded-lg border px-3 py-2 font-mono text-xs font-semibold transition-colors motion-reduce:transition-none sm:text-sm ${focusRing} ${
                 type === jt
-                  ? "border-accent bg-accent text-white"
-                  : "border-zinc-200 bg-white text-zinc-700 hover:border-accent hover:text-accent"
+                  ? "border-accent bg-accent text-accent-fg"
+                  : "border-line bg-surface text-fg hover:border-accent hover:text-accent"
               }`}
             >
               {JOIN_LABELS[jt]}
             </button>
           ))}
         </div>
-        <div role="group" aria-label={t(locale, "join.granularity")} className="inline-flex rounded-lg bg-zinc-100 p-1">
+        <div role="group" aria-label={t(locale, "join.granularity")} className="inline-flex rounded-lg bg-surface-muted p-1">
           {GRANULARITIES.map((g) => (
             <button
               key={g.value}
@@ -145,7 +145,7 @@ export default function JoinVisualizer({
               aria-pressed={granularity === g.value}
               onClick={() => selectGranularity(g.value)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors motion-reduce:transition-none sm:text-sm ${focusRing} ${
-                granularity === g.value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-900"
+                granularity === g.value ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg"
               }`}
             >
               {t(locale, g.label)}
@@ -155,20 +155,20 @@ export default function JoinVisualizer({
       </div>
 
       {/* 3. Narration: the most important element */}
-      <div className="rounded-xl bg-zinc-50 p-4 sm:p-5">
+      <div className="rounded-xl bg-surface-muted p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent">{phaseLabel}</p>
           {step < last && (
             <button
               type="button"
               onClick={() => setStep(last)}
-              className={`shrink-0 rounded text-xs font-medium text-zinc-500 underline underline-offset-2 hover:text-accent ${focusRing}`}
+              className={`shrink-0 rounded text-xs font-medium text-fg-muted underline underline-offset-2 hover:text-accent ${focusRing}`}
             >
               {t(locale, "join.skipToResult")}
             </button>
           )}
         </div>
-        <p aria-live="polite" className="mt-2 min-h-[8rem] text-lg leading-8 text-zinc-900 sm:min-h-[5.5rem] sm:text-xl sm:leading-9">
+        <p aria-live="polite" className="mt-2 min-h-[8rem] text-lg leading-8 text-fg sm:min-h-[5.5rem] sm:text-xl sm:leading-9">
           {narrationText(frame.narration, locale)}
         </p>
       </div>
@@ -193,15 +193,15 @@ export default function JoinVisualizer({
 
       {/* 5. Result, built up live */}
       <div>
-        <h4 className="mb-2 flex items-baseline justify-between text-xs font-medium uppercase tracking-wider text-zinc-500">
+        <h4 className="mb-2 flex items-baseline justify-between text-xs font-medium uppercase tracking-wider text-fg-muted">
           {t(locale, "join.result")}
           <span className="normal-case tracking-normal">
             {t(locale, "join.rowsCount", { count: frame.resultRows.length })}
           </span>
         </h4>
-        <div className="overflow-x-auto rounded-lg border border-zinc-200">
+        <div className="overflow-x-auto rounded-lg border border-line">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-zinc-50 text-zinc-500">
+            <thead className="bg-surface-muted text-fg-muted">
               <tr>
                 {columns.map((c) => (
                   <th key={c} scope="col" className="whitespace-nowrap px-2 py-2 font-mono font-medium sm:px-3">
@@ -213,7 +213,7 @@ export default function JoinVisualizer({
             <tbody>
               {frame.resultRows.length === 0 && (
                 <tr>
-                  <td colSpan={columns.length} className="px-3 py-4 text-center text-zinc-400">
+                  <td colSpan={columns.length} className="px-3 py-4 text-center text-fg-muted">
                     {t(locale, "join.resultEmpty")}
                   </td>
                 </tr>
@@ -221,7 +221,7 @@ export default function JoinVisualizer({
               {frame.resultRows.map((row) => (
                 <tr
                   key={`${row.leftRowId ?? "null"}-${row.rightRowId ?? "null"}`}
-                  className={`border-t border-zinc-100 ${row.isNew ? "motion-safe:animate-row-new" : ""}`}
+                  className={`border-t border-line ${row.isNew ? "motion-safe:animate-row-new" : ""}`}
                 >
                   {row.cells.map((cell, ci) => (
                     <td key={ci} className="whitespace-nowrap px-2 py-2 sm:px-3">
@@ -241,7 +241,7 @@ export default function JoinVisualizer({
       {/* 7. SQL + Venn */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">{t(locale, "join.sql")}</h4>
+          <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-fg-muted">{t(locale, "join.sql")}</h4>
           <SqlBlock sql={generateSql(type, { left: left.name, right: right.name, leftKey, rightKey })} />
         </div>
         <Venn
@@ -258,7 +258,7 @@ export default function JoinVisualizer({
 // ---------------------------------------------------------------- pieces
 
 function CellValue({ value }: { value: Cell }) {
-  if (value === null) return <span className="font-mono text-xs font-semibold text-red-600">NULL</span>;
+  if (value === null) return <span className="font-mono text-xs font-semibold text-null">NULL</span>;
   return <>{value}</>;
 }
 
@@ -281,10 +281,10 @@ function SourceTable({
 
   return (
     <div className="min-w-0">
-      <h4 className="mb-2 font-mono text-sm font-semibold text-zinc-900">{table.name}</h4>
-      <div className="overflow-x-auto rounded-lg border border-zinc-200">
+      <h4 className="mb-2 font-mono text-sm font-semibold text-fg">{table.name}</h4>
+      <div className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="bg-zinc-50 text-zinc-500">
+          <thead className="bg-surface-muted text-fg-muted">
             <tr>
               <th scope="col" className="w-6 px-1" />
               {table.columns.map((c) => (
@@ -313,8 +313,8 @@ function SourceTable({
               return (
                 <tr
                   key={i}
-                  className={`border-t border-zinc-100 transition-colors duration-300 motion-reduce:transition-none ${
-                    isActive ? "bg-accent-soft text-zinc-900" : (mark?.row ?? "text-zinc-800")
+                  className={`border-t border-line transition-colors duration-300 motion-reduce:transition-none ${
+                    isActive ? "bg-accent-soft text-fg" : (mark?.row ?? "text-fg")
                   } ${isCompared ? "outline-2 -outline-offset-2 outline-accent" : ""}`}
                 >
                   <td className="px-1 text-center text-accent">
@@ -360,7 +360,7 @@ function ComparisonBadge({ frame, locale }: { frame: JoinFrame; locale: Locale }
       {c && (
         <span
           className={`rounded-full px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap ${
-            c.isMatch ? "bg-emerald-600 text-white" : "bg-zinc-200 text-zinc-600"
+            c.isMatch ? "bg-matched text-on-status" : "bg-skipped-soft text-skipped"
           }`}
         >
           {formatCell(c.leftValue)} = {formatCell(c.rightValue)} <span aria-hidden>{c.isMatch ? "✓" : "✗"}</span>
@@ -374,7 +374,7 @@ function ComparisonBadge({ frame, locale }: { frame: JoinFrame; locale: Locale }
 function Legend({ locale }: { locale: Locale }) {
   const item = "flex items-center gap-2";
   return (
-    <ul aria-label={t(locale, "join.legend")} className="grid gap-2 text-xs text-zinc-600 sm:flex sm:flex-wrap sm:gap-x-5">
+    <ul aria-label={t(locale, "join.legend")} className="grid gap-2 text-xs text-fg-muted sm:flex sm:flex-wrap sm:gap-x-5">
       <li className={item}>
         <span aria-hidden className="inline-flex h-5 w-5 items-center justify-center rounded bg-accent-soft text-accent">▶</span>
         {t(locale, "join.status.active")}
@@ -395,7 +395,7 @@ function Legend({ locale }: { locale: Locale }) {
         );
       })}
       <li className={item}>
-        <span className="font-mono font-semibold text-red-600">NULL</span>
+        <span className="font-mono font-semibold text-null">NULL</span>
         {t(locale, "join.nullMeaning")}
       </li>
     </ul>
@@ -407,7 +407,7 @@ const KEYWORD_SPLIT = new RegExp(`\\b(${SQL_KEYWORDS.join("|")})\\b`);
 function SqlBlock({ sql }: { sql: string }) {
   const parts: ReactNode[] = sql.split(KEYWORD_SPLIT).map((part, i) =>
     i % 2 === 1 ? (
-      <span key={i} className="font-semibold text-indigo-300">
+      <span key={i} className="font-semibold text-code-keyword">
         {part}
       </span>
     ) : (
@@ -415,7 +415,7 @@ function SqlBlock({ sql }: { sql: string }) {
     ),
   );
   return (
-    <pre className="overflow-x-auto rounded-xl bg-zinc-900 p-4 text-sm leading-6 text-zinc-100">
+    <pre className="overflow-x-auto rounded-xl border border-line bg-code p-4 text-sm leading-6 text-code-fg">
       <code className="font-mono">{parts}</code>
     </pre>
   );
@@ -434,7 +434,7 @@ function Venn({
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const fill = (on: boolean) =>
-    `transition-colors duration-500 motion-reduce:transition-none ${on ? "fill-accent/80" : "fill-zinc-100"}`;
+    `transition-colors duration-500 motion-reduce:transition-none ${on ? "fill-accent/80" : "fill-surface-muted"}`;
   const A = { cx: 52, cy: 42, r: 32 };
   const B = { cx: 88, cy: 42, r: 32 };
 
@@ -456,12 +456,12 @@ function Venn({
       <circle {...A} mask={`url(#${id}-not-b)`} className={fill(type === "left" || type === "full")} />
       <circle {...B} mask={`url(#${id}-not-a)`} className={fill(type === "right" || type === "full")} />
       <circle {...B} clipPath={`url(#${id}-a)`} className={fill(true)} />
-      <circle {...A} fill="none" className="stroke-zinc-400" strokeWidth="1.5" />
-      <circle {...B} fill="none" className="stroke-zinc-400" strokeWidth="1.5" />
-      <text x={A.cx - 12} y="90" textAnchor="middle" className="fill-zinc-600 font-mono text-[10px]">
+      <circle {...A} fill="none" className="stroke-line-strong" strokeWidth="1.5" />
+      <circle {...B} fill="none" className="stroke-line-strong" strokeWidth="1.5" />
+      <text x={A.cx - 12} y="90" textAnchor="middle" className="fill-fg-muted font-mono text-[10px]">
         {leftLabel}
       </text>
-      <text x={B.cx + 12} y="90" textAnchor="middle" className="fill-zinc-600 font-mono text-[10px]">
+      <text x={B.cx + 12} y="90" textAnchor="middle" className="fill-fg-muted font-mono text-[10px]">
         {rightLabel}
       </text>
     </svg>

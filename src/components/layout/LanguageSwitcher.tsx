@@ -30,7 +30,7 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
           className={`rounded px-2 py-1 text-xs font-medium uppercase ${
             l === locale
               ? "bg-accent-soft text-accent"
-              : "text-zinc-500 hover:text-zinc-900"
+              : "text-fg-muted hover:text-fg"
           }`}
         >
           {l}
