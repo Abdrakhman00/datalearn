@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
+import { UMAMI_DOMAINS, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "@/lib/analytics";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
+import { ANNOUNCEMENT_INIT_SCRIPT } from "@/lib/announcement";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -9,25 +12,39 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "DataLearn", template: "%s · DataLearn" },
-  description: "Learn data skills by seeing them, not by watching videos.",
+  description:
+    "Data courses and practice — SQL, Python, BI and data engineering. Hard topics made simple with step-by-step visualizations.",
 };
 
 // The root layout sits above [locale], so it cannot read the locale param.
 // Fine while English is the only language.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: the theme script adds `dark` / color-scheme
-    // to <html> before React hydrates.
+    // Dark is the default, so the server renders class="dark".
+    // suppressHydrationWarning: the theme script may change the class and
+    // color-scheme on <html> before React hydrates.
     <html
       lang={DEFAULT_LOCALE}
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      style={{ colorScheme: "dark" }}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         {/* Runs before first paint so the page never flashes the wrong theme. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + ANNOUNCEMENT_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col bg-canvas font-sans text-fg">{children}</body>
+      <body className="flex min-h-full flex-col bg-canvas font-sans text-fg">
+        {children}
+        {/* Umami analytics (cookieless). Loads only when the website id is set. */}
+        {UMAMI_WEBSITE_ID && (
+          <Script
+            src={UMAMI_SCRIPT_URL}
+            data-website-id={UMAMI_WEBSITE_ID}
+            data-domains={UMAMI_DOMAINS || undefined}
+            strategy="afterInteractive"
+          />
+        )}
+      </body>
     </html>
   );
 }

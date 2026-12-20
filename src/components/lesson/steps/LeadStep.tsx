@@ -1,7 +1,7 @@
-import { getLocalized, t } from "@/lib/i18n";
+import LeadForm from "@/components/home/LeadForm";
+import { getLocalized } from "@/lib/i18n";
 import type { LeadStep as LeadStepData, Locale } from "@/types/content";
 
-// Placeholder: sign-up form comes later.
 export default function LeadStep({
   step,
   locale,
@@ -10,14 +10,12 @@ export default function LeadStep({
   locale: Locale;
 }) {
   return (
-    <div className="rounded-xl bg-accent-soft p-6">
+    <div className="rounded-card border border-line bg-surface p-6">
       <p className="text-lg font-semibold text-fg">
         {getLocalized(step.title, locale)}
       </p>
-      <p className="mt-2 text-fg">{getLocalized(step.description, locale)}</p>
-      <p className="mt-4 text-xs font-medium uppercase tracking-wider text-accent">
-        {t(locale, "lesson.leadPlaceholder")}
-      </p>
+      <p className="mt-2 text-fg-muted">{getLocalized(step.description, locale)}</p>
+      <LeadForm locale={locale} source="lesson" className="mt-5" />
     </div>
   );
 }

@@ -297,7 +297,11 @@ export function buildJoinTrace(
             : n("join.narr.foundMany", { ...rowVars, count: matches.length, matches: list }),
         ];
       } else {
-        narration = [take, n("join.narr.noneFound", rowVars), decide()];
+        narration = [
+          take,
+          n(dVal === null ? "join.narr.nullKey" : "join.narr.noneFound", rowVars),
+          decide(),
+        ];
       }
       push("scan", driver, ids(di, null), null, narration);
       return;
@@ -325,7 +329,12 @@ export function buildJoinTrace(
         b: formatCell(oVal),
         match: describeRow(O, oRow),
       };
-      const parts = [n(isMatch ? "join.narr.compareMatch" : "join.narr.compareNoMatch", cmpVars)];
+      const cmpKey: TranslationKey = isMatch
+        ? "join.narr.compareMatch"
+        : dVal === null || oVal === null
+          ? "join.narr.compareNull"
+          : "join.narr.compareNoMatch";
+      const parts = [n(cmpKey, cmpVars)];
       if (oi === 0) parts.unshift(take);
       push("scan", driver, ids(di, oi), comparison, parts);
     });
@@ -400,4 +409,7 @@ export const SQL_KEYWORDS = [
   "OUTER",
   "JOIN",
   "ON",
+  "WHERE",
+  "IS",
+  "NULL",
 ] as const;

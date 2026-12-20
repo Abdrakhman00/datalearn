@@ -5,6 +5,7 @@
 // render always match; real progress appears right after hydration.
 
 import { useSyncExternalStore } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 const STORAGE_KEY = "datalearn:completed-lessons";
 const EMPTY: readonly string[] = Object.freeze([]);
@@ -58,6 +59,20 @@ export function markLessonComplete(key: string): void {
     );
   } catch {
     return; // storage full or disabled: progress just isn't saved
+  }
+  listeners.forEach((l) => l());
+  trackEvent("lesson_completed", { lesson: key });
+}
+
+export function unmarkLessonComplete(key: string): void {
+  if (typeof window === "undefined" || !isLessonComplete(key)) return;
+  try {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(getCompletedLessons().filter((k) => k !== key)),
+    );
+  } catch {
+    return;
   }
   listeners.forEach((l) => l());
 }

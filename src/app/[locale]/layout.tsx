@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import AnnouncementBar from "@/components/layout/AnnouncementBar";
+import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { isLocale, SUPPORTED_LOCALES } from "@/lib/i18n";
 
@@ -15,8 +17,12 @@ export default async function LocaleLayout({
 
   return (
     <>
+      <AnnouncementBar locale={locale} />
       <Header locale={locale} />
-      <main className="flex-1">{children}</main>
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+      <Footer locale={locale} />
     </>
   );
 }

@@ -1,5 +1,29 @@
+import { author } from "@content/author";
+import { categories } from "@content/catalog";
+import { faq } from "@content/faq";
+import { privacyPolicy } from "@content/privacy";
+import { currency, plans } from "@content/pricing";
+import { marqueeKeywords } from "@content/sql/keywords";
+import { interviewTaskTypes, queryPatterns } from "@content/sql/patterns";
+import { roadmap } from "@content/sql/roadmap";
 import { tracks } from "@content/index";
-import type { Lesson, Locale, Module, Track } from "@/types/content";
+import { getLocalized } from "@/lib/i18n";
+import type { IconName } from "@/lib/icons";
+import type {
+  Author,
+  CategoryId,
+  FaqItem,
+  LegalDoc,
+  PatternItem,
+  PricingPlan,
+  RoadmapItem,
+  Lesson,
+  Locale,
+  Module,
+  Status,
+  TopicColor,
+  Track,
+} from "@/types/content";
 
 export function trackPath(locale: Locale, trackId: string): string {
   return `/${locale}/learn/${trackId}`;
@@ -12,6 +36,13 @@ export function lessonPath(
   lessonId: string,
 ): string {
   return `/${locale}/learn/${trackId}/${moduleId}/${lessonId}`;
+}
+
+/** First lesson of a track (its first module that has lessons), or the track page. */
+export function firstLessonPath(locale: Locale, trackId: string): string {
+  const track = getTrack(trackId);
+  const mod = track?.modules.find((m) => m.lessons.length > 0);
+  return mod ? lessonPath(locale, trackId, mod.id, mod.lessons[0].id) : trackPath(locale, trackId);
 }
 
 export interface LessonRef {
@@ -63,4 +94,111 @@ export function getAdjacentLessons(
   if (i === -1) return { prev: null, next: null };
 
   return { prev: flat[i - 1] ?? null, next: flat[i + 1] ?? null };
+}
+
+/** One entry in the catalog menu: a module of a track, or a whole track. */
+export interface CatalogItem {
+  id: string;
+  title: string;
+  description: string;
+  icon: IconName;
+  color: TopicColor;
+  status: Status;
+  /** Null while the item is not live yet. */
+  href: string | null;
+  /** Every lesson is free. */
+  free: boolean;
+  lessonCount: number;
+}
+
+export interface CatalogSection {
+  id: CategoryId;
+  title: string;
+  icon: IconName;
+  color: TopicColor;
+  items: CatalogItem[];
+}
+
+/**
+ * The catalog for menus and the home page, localized. A track with modules is
+ * listed module by module; a track without modules is listed as one item.
+ */
+export function getCatalog(locale: Locale): CatalogSection[] {
+  return categories.map((category) => ({
+    id: category.id,
+    title: getLocalized(category.title, locale),
+    icon: category.icon,
+    color: category.color,
+    items: tracks
+      .filter((track) => track.category === category.id)
+      .flatMap((track): CatalogItem[] => {
+        if (track.modules.length === 0) {
+          return [
+            {
+              id: track.id,
+              title: getLocalized(track.title, locale),
+              description: getLocalized(track.shortDescription, locale),
+              icon: track.icon,
+              color: track.color,
+              status: track.status,
+              href: track.status === "live" ? trackPath(locale, track.id) : null,
+              free: false,
+              lessonCount: 0,
+            },
+          ];
+        }
+        return track.modules.map((m) => {
+          const live = track.status === "live" && m.status === "live" && m.lessons.length > 0;
+          return {
+            id: `${track.id}/${m.id}`,
+            title: getLocalized(m.title, locale),
+            description: getLocalized(m.shortDescription, locale),
+            icon: m.icon,
+            color: m.color,
+            status: live ? "live" : "soon",
+            href: live ? `${trackPath(locale, track.id)}#${m.id}` : null,
+            free: m.lessons.length > 0 && m.lessons.every((l) => l.access === "free"),
+            lessonCount: m.lessons.length,
+          };
+        });
+      }),
+  }));
+}
+
+// ------------------------------------------------------------ landing lists
+
+export function getQueryPatterns(): PatternItem[] {
+  return queryPatterns;
+}
+
+export function getInterviewTaskTypes(): PatternItem[] {
+  return interviewTaskTypes;
+}
+
+export function getRoadmap(): RoadmapItem[] {
+  return roadmap;
+}
+
+export function getFaq(): FaqItem[] {
+  return faq;
+}
+
+export function getPricing(): { currency: string; plans: PricingPlan[] } {
+  return { currency, plans };
+}
+
+export function getPrivacyPolicy(): LegalDoc {
+  return privacyPolicy;
+}
+
+export function privacyPath(locale: Locale): string {
+  return `/${locale}/privacy`;
+}
+
+export function getAuthor(): Author {
+  return author;
+}
+
+export function getMarqueeKeywords(): string[] {
+  return marqueeKeywords;
 }

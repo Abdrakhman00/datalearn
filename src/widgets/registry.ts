@@ -1,5 +1,9 @@
 import type { ComponentType } from "react";
+import JoinPractice from "@/widgets/join-practice";
 import JoinVisualizer from "@/widgets/join-visualizer";
+import PredictOutput from "@/widgets/predict-output";
+import QueryBuilder from "@/widgets/query-builder";
+import QueryPipeline from "@/widgets/query-pipeline";
 
 // Widget registry: maps a step's `widgetId` to a React component.
 //
@@ -16,4 +20,8 @@ import JoinVisualizer from "@/widgets/join-visualizer";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const widgetRegistry: Record<string, ComponentType<any>> = {
   "join-visualizer": JoinVisualizer,
+  "join-practice": JoinPractice,
+  "query-pipeline": QueryPipeline,
+  "predict-output": PredictOutput,
+  "query-builder": QueryBuilder,
 };

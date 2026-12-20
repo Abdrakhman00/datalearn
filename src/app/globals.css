@@ -1,88 +1,97 @@
 @import "tailwindcss";
 
-/* Class-based dark mode: <html class="dark"> (set by src/lib/theme.ts). */
+/* Class-based dark mode: <html class="dark"> (default; see src/lib/theme.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ tokens
-   Components use these through Tailwind utilities (bg-canvas, text-fg-muted,
-   border-line, bg-matched-soft, ...), never raw hex values.
-   Green / amber / grey (matched / kept / skipped) are reserved for JOIN row
-   statuses — never use them as decoration. */
+   Components use these through Tailwind utilities (bg-canvas, bg-surface,
+   border-line, text-fg-muted, bg-accent, ...), never raw hex values.
+   Status colors (matched / kept / skipped / null) are reserved for data
+   visualizations only. They are used as fills; text on them uses
+   --on-status / --on-skipped so contrast passes WCAG AA. */
 
 :root {
-  --canvas: #faf9f7;
+  /* Light theme */
+  --bg: #fafaf9;
   --surface: #ffffff;
-  --surface-muted: #f3f2ee;
-  --line: #e7e5e0;
-  --line-strong: #d3d0c8;
-  --fg: #18181b;
-  --fg-muted: #5c5c66;
+  --surface-2: #f3f4f6;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text: #0f172a;
+  --text-muted: #5a6478; /* spec #64748B → darkened for AA on surface-2 */
 
-  --accent: #3b5bdb;
-  --accent-hover: #2f4ac0;
-  --accent-soft: #eef1fd;
+  --accent: #2f5ed6; /* spec #3B6FF0 → darkened for AA as link text */
+  --accent-hover: #264db5;
+  --accent-soft: rgba(47, 94, 214, 0.1);
   --accent-fg: #ffffff;
 
-  --matched: #15803d;
-  --matched-soft: #eaf7ef;
-  --kept: #b45309;
-  --kept-soft: #fdf4e4;
-  --skipped: #6b6b74;
-  --skipped-soft: #f1f0ec;
-  --on-status: #ffffff;
-  --null: #dc2626;
+  --null-text: #dc2626; /* #EF4444 fails AA as text on white */
 
-  --code: #111827;
-  --code-fg: #e5e7eb;
-  --code-keyword: #a5b4fc;
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+  --code-keyword: #9db8ff;
 
-  --dot: #dcd9d1;
-
-  --elev-soft: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 3px rgb(24 24 27 / 0.06);
-  --elev-lifted: 0 2px 4px rgb(24 24 27 / 0.04), 0 8px 24px rgb(24 24 27 / 0.08);
+  --glow: rgba(47, 94, 214, 0.12);
+  --elev-lift: 0 8px 24px -12px rgb(15 23 42 / 0.18);
 }
 
 .dark {
-  --canvas: #0b0f17;
-  --surface: #121826;
-  --surface-muted: #182132;
-  --line: #243044;
-  --line-strong: #33415a;
-  --fg: #e6e9f0;
-  --fg-muted: #9aa4b5;
+  /* Dark theme (default) */
+  --bg: #0b0d12;
+  --surface: #12151c;
+  --surface-2: #181c25;
+  --border: #232836;
+  --border-strong: #343b4d;
+  --text: #eceef3;
+  --text-muted: #8b93a7;
 
-  --accent: #7b93ff;
-  --accent-hover: #9aadff;
-  --accent-soft: #1a2342;
-  --accent-fg: #0b0f17;
+  --accent: #5b8cff;
+  --accent-hover: #7aa2ff;
+  --accent-soft: rgba(91, 140, 255, 0.12);
+  --accent-fg: #0b0d12; /* white on #5B8CFF is only 3.2:1 */
 
-  --matched: #4ade80;
-  --matched-soft: #0f2a1c;
-  --kept: #fbbf24;
-  --kept-soft: #2d2208;
-  --skipped: #8e97a8;
-  --skipped-soft: #1a2130;
-  --on-status: #0b0f17;
-  --null: #f87171;
+  --null-text: #ef4444;
 
-  --code: #0a0e16;
-  --code-fg: #e5e7eb;
-  --code-keyword: #a5b4fc;
+  --code-bg: #0e1118;
+  --code-fg: #e2e8f0;
+  --code-keyword: #9db8ff;
 
-  --dot: #1f2838;
+  --glow: rgba(91, 140, 255, 0.18);
+  --elev-lift: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
 
-  --elev-soft: 0 1px 2px rgb(0 0 0 / 0.3);
-  --elev-lifted: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+/* Status colors: same in both themes. */
+:root {
+  --matched: #22c55e;
+  --kept: #f59e0b;
+  --skipped: #6b7280;
+  --null: #ef4444;
+  --matched-soft: color-mix(in srgb, var(--matched) 14%, transparent);
+  --kept-soft: color-mix(in srgb, var(--kept) 14%, transparent);
+  --skipped-soft: color-mix(in srgb, var(--skipped) 14%, transparent);
+  --on-status: #0b0d12; /* text/icons on matched + kept fills */
+  --on-skipped: #ffffff; /* text/icons on skipped fill */
+
+  /* Topic colors: icon tiles for catalog categories/tracks/modules only.
+     Chosen away from the status hues (green/amber/grey/red); each passes
+     3:1 with a white icon. Same in both themes. */
+  --topic-blue: #3b82f6;
+  --topic-indigo: #6366f1;
+  --topic-violet: #8b5cf6;
+  --topic-cyan: #0891b2;
+  --topic-sky: #0284c7;
+  --topic-fuchsia: #c026d3;
+  --on-topic: #ffffff;
 }
 
 @theme inline {
-  --color-canvas: var(--canvas);
+  --color-canvas: var(--bg);
   --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-fg: var(--fg);
-  --color-fg-muted: var(--fg-muted);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-fg-muted: var(--text-muted);
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
@@ -96,23 +105,50 @@
   --color-skipped: var(--skipped);
   --color-skipped-soft: var(--skipped-soft);
   --color-on-status: var(--on-status);
-  --color-null: var(--null);
+  --color-on-skipped: var(--on-skipped);
+  --color-null: var(--null-text);
 
-  --color-code: var(--code);
+  --color-topic-blue: var(--topic-blue);
+  --color-topic-indigo: var(--topic-indigo);
+  --color-topic-violet: var(--topic-violet);
+  --color-topic-cyan: var(--topic-cyan);
+  --color-topic-sky: var(--topic-sky);
+  --color-topic-fuchsia: var(--topic-fuchsia);
+  --color-on-topic: var(--on-topic);
+
+  --color-code: var(--code-bg);
   --color-code-fg: var(--code-fg);
   --color-code-keyword: var(--code-keyword);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-card: 12px;
-  --radius-btn: 8px;
-
-  --shadow-soft: var(--elev-soft);
-  --shadow-lifted: var(--elev-lifted);
+  --shadow-lift: var(--elev-lift);
 }
 
 @theme {
+  --radius-card: 16px;
+  --radius-btn: 10px;
+
+  /* Heading scale: text-display (44 → 96px, landing hero), text-hero (40 → 64px), text-section (30 → 40px). */
+  --text-display: clamp(2.75rem, 1.2rem + 6vw, 6rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.045em;
+  --text-hero: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.035em;
+  --text-section: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.025em;
+
+  /* Endless keyword strip: the list is rendered twice, so -50% loops seamlessly. */
+  --animate-marquee: marquee 60s linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   /* New result rows slide in, then their highlight fades out. */
   --animate-row-new: row-new 1400ms ease-out backwards;
   @keyframes row-new {
@@ -132,24 +168,39 @@
   }
 }
 
-/* Subtle dot grid, used in the hero only. */
-@utility dot-grid {
-  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 20px 20px;
+/* Subtle radial accent glow, used behind the hero only. */
+@utility hero-glow {
+  background-image: radial-gradient(ellipse 60% 50% at 50% 0%, var(--glow), transparent 70%);
+}
+
+/* Same glow, from the top-right corner (landing hero). */
+@utility hero-glow-corner {
+  background-image: radial-gradient(ellipse 55% 60% at 100% 0%, var(--glow), transparent 70%);
+}
+
+/* Fade the left and right edges of a horizontally scrolling strip. */
+@utility fade-x {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
 /* ------------------------------------------------------------------ base */
 
 @layer base {
   html {
-    background-color: var(--canvas);
+    background-color: var(--bg);
+    /* Keep anchor targets clear of the sticky header. */
+    scroll-padding-top: 5rem;
+  }
+  /* Set by ANNOUNCEMENT_INIT_SCRIPT before first paint (src/lib/announcement.ts). */
+  [data-announce="off"] [data-announcement] {
+    display: none;
   }
   body {
-    background-color: var(--canvas);
-    color: var(--fg);
+    background-color: var(--bg);
+    color: var(--text);
   }
   ::selection {
     background-color: var(--accent-soft);
-    color: var(--fg);
+    color: var(--text);
   }
 }

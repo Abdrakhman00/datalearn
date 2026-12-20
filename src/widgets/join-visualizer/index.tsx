@@ -5,6 +5,7 @@ import { trackEvent } from "@/lib/analytics";
 import { t, type TranslationKey } from "@/lib/i18n";
 import type { Locale } from "@/types/content";
 import StepPlayer from "@/widgets/_shared/StepPlayer";
+import { usePreviewLoop } from "@/widgets/_shared/usePreviewLoop";
 import { DEFAULT_LEFT_KEY, DEFAULT_RIGHT_KEY, orders, users } from "@/widgets/join-visualizer/data";
 import {
   buildJoinTrace,
@@ -32,6 +33,17 @@ export interface JoinVisualizerProps {
   right?: Table;
   leftKey?: string;
   rightKey?: string;
+  /**
+   * "full" (default): interactive, with the shared StepPlayer.
+   * "preview": autoplay loop with no controls, for marketing pages.
+   */
+  variant?: "full" | "preview";
+  /** JOIN type shown in preview mode (default: LEFT JOIN). */
+  previewType?: JoinType;
+  /** JOIN types offered as buttons, in order (default: all four). */
+  types?: readonly JoinType[];
+  /** JOIN type selected at the start (default: the first of `types`). */
+  initialType?: JoinType;
 }
 
 const GRANULARITIES: { value: Granularity; label: TranslationKey; intervalMs: number }[] = [
@@ -58,23 +70,31 @@ const STATUS_MARK: Partial<
   skipped: {
     icon: "✗",
     label: "join.status.skipped",
-    badge: "bg-skipped-soft text-skipped",
-    row: "text-skipped",
+    badge: "bg-skipped text-on-skipped",
+    row: "text-fg-muted",
   },
 };
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-export default function JoinVisualizer({
+export default function JoinVisualizer({ variant = "full", ...props }: JoinVisualizerProps) {
+  return variant === "preview" ? <JoinPreview {...props} /> : <JoinFull {...props} />;
+}
+
+type DataProps = Omit<JoinVisualizerProps, "variant">;
+
+function JoinFull({
   locale,
   left = users,
   right = orders,
   leftKey = DEFAULT_LEFT_KEY,
   rightKey = DEFAULT_RIGHT_KEY,
-}: JoinVisualizerProps) {
+  types = JOIN_TYPES,
+  initialType,
+}: DataProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [type, setType] = useState<JoinType>("inner");
+  const [type, setType] = useState<JoinType>(initialType ?? types[0] ?? "inner");
   const [granularity, setGranularity] = useState<Granularity>("row");
   const [step, setStep] = useState(0);
   const completedRef = useRef(false);
@@ -108,12 +128,7 @@ export default function JoinVisualizer({
     completedRef.current = false;
   }
 
-  const phaseLabel = {
-    intro: t(locale, "join.phase.intro"),
-    scan: t(locale, "join.phase.scan", { table: frame.driver === "left" ? left.name : right.name }),
-    "second-pass": t(locale, "join.phase.secondPass", { table: right.name }),
-    summary: t(locale, "join.phase.summary"),
-  }[frame.phase];
+  const phaseLabel = phaseText(frame, locale, left, right);
 
   return (
     // tabIndex -1: clicking anywhere in the widget focuses it, enabling keyboard shortcuts.
@@ -121,7 +136,7 @@ export default function JoinVisualizer({
       {/* 1–2. JOIN type + granularity */}
       <div className="space-y-3">
         <div role="group" aria-label={t(locale, "join.typeGroup")} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {JOIN_TYPES.map((jt) => (
+          {types.map((jt) => (
             <button
               key={jt}
               type="button"
@@ -137,7 +152,7 @@ export default function JoinVisualizer({
             </button>
           ))}
         </div>
-        <div role="group" aria-label={t(locale, "join.granularity")} className="inline-flex rounded-lg bg-surface-muted p-1">
+        <div role="group" aria-label={t(locale, "join.granularity")} className="inline-flex rounded-lg bg-surface-2 p-1">
           {GRANULARITIES.map((g) => (
             <button
               key={g.value}
@@ -155,7 +170,7 @@ export default function JoinVisualizer({
       </div>
 
       {/* 3. Narration: the most important element */}
-      <div className="rounded-xl bg-surface-muted p-4 sm:p-5">
+      <div className="rounded-xl bg-surface-2 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent">{phaseLabel}</p>
           {step < last && (
@@ -192,48 +207,7 @@ export default function JoinVisualizer({
       />
 
       {/* 5. Result, built up live */}
-      <div>
-        <h4 className="mb-2 flex items-baseline justify-between text-xs font-medium uppercase tracking-wider text-fg-muted">
-          {t(locale, "join.result")}
-          <span className="normal-case tracking-normal">
-            {t(locale, "join.rowsCount", { count: frame.resultRows.length })}
-          </span>
-        </h4>
-        <div className="overflow-x-auto rounded-lg border border-line">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-surface-muted text-fg-muted">
-              <tr>
-                {columns.map((c) => (
-                  <th key={c} scope="col" className="whitespace-nowrap px-2 py-2 font-mono font-medium sm:px-3">
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {frame.resultRows.length === 0 && (
-                <tr>
-                  <td colSpan={columns.length} className="px-3 py-4 text-center text-fg-muted">
-                    {t(locale, "join.resultEmpty")}
-                  </td>
-                </tr>
-              )}
-              {frame.resultRows.map((row) => (
-                <tr
-                  key={`${row.leftRowId ?? "null"}-${row.rightRowId ?? "null"}`}
-                  className={`border-t border-line ${row.isNew ? "motion-safe:animate-row-new" : ""}`}
-                >
-                  {row.cells.map((cell, ci) => (
-                    <td key={ci} className="whitespace-nowrap px-2 py-2 sm:px-3">
-                      <CellValue value={cell} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <ResultTable frame={frame} columns={columns} locale={locale} />
 
       {/* 9. Legend */}
       <Legend locale={locale} />
@@ -255,7 +229,141 @@ export default function JoinVisualizer({
   );
 }
 
+// ---------------------------------------------------------------- preview
+
+/** Autoplay loop, no controls. Pauses on hover and focus. */
+function JoinPreview({
+  locale,
+  left = users,
+  right = orders,
+  leftKey = DEFAULT_LEFT_KEY,
+  rightKey = DEFAULT_RIGHT_KEY,
+  previewType = "left",
+}: DataProps) {
+  const trace = useMemo(
+    () => buildJoinTrace(left, right, leftKey, rightKey, previewType, "row"),
+    [left, right, leftKey, rightKey, previewType],
+  );
+  const columns = useMemo(() => resultColumns(left, right), [left, right]);
+  const { ref, step, paused, handlers } = usePreviewLoop(trace.frames.length);
+  const frame = trace.frames[step];
+  // Reserve room for the final result so the page below never shifts.
+  const finalRows = trace.frames[trace.frames.length - 1].resultRows.length;
+
+  return (
+    <div
+      ref={ref}
+      {...handlers}
+      // Focusable so keyboard users can pause it too (no visible controls in preview).
+      tabIndex={0}
+      role="group"
+      aria-label={t(locale, "join.preview.label", { type: JOIN_LABELS[previewType] })}
+      className={`space-y-4 rounded-xl outline-none ${focusRing}`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2">
+          <span className="rounded-md bg-accent px-2 py-1 font-mono text-xs font-semibold text-accent-fg">
+            {JOIN_LABELS[previewType]}
+          </span>
+          <span className="text-xs font-semibold tracking-wider text-accent uppercase">
+            {phaseText(frame, locale, left, right)}
+          </span>
+        </p>
+        <span className="font-mono text-xs text-fg-muted">
+          {paused ? t(locale, "join.preview.paused") : `${step + 1} / ${trace.frames.length}`}
+        </span>
+      </div>
+
+      <p className="min-h-[6.5rem] rounded-xl bg-surface-2 p-4 text-base leading-7 text-fg sm:min-h-[5rem]">
+        {narrationText(frame.narration, locale)}
+      </p>
+
+      <div className="grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_6rem_minmax(0,1fr)]">
+        <SourceTable side="left" table={left} keyColumn={leftKey} frame={frame} locale={locale} />
+        <ComparisonBadge frame={frame} locale={locale} />
+        <SourceTable side="right" table={right} keyColumn={rightKey} frame={frame} locale={locale} />
+      </div>
+
+      <ResultTable frame={frame} columns={columns} locale={locale} minRows={finalRows} />
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- pieces
+
+function phaseText(frame: JoinFrame, locale: Locale, left: Table, right: Table): string {
+  switch (frame.phase) {
+    case "intro":
+      return t(locale, "join.phase.intro");
+    case "scan":
+      return t(locale, "join.phase.scan", { table: frame.driver === "left" ? left.name : right.name });
+    case "second-pass":
+      return t(locale, "join.phase.secondPass", { table: right.name });
+    case "summary":
+      return t(locale, "join.phase.summary");
+  }
+}
+
+function ResultTable({
+  frame,
+  columns,
+  locale,
+  minRows = 0,
+}: {
+  frame: JoinFrame;
+  columns: string[];
+  locale: Locale;
+  /** Keep space for this many rows (2.5rem each) to avoid layout shift. */
+  minRows?: number;
+}) {
+  return (
+    <div>
+      <h4 className="mb-2 flex items-baseline justify-between text-xs font-medium uppercase tracking-wider text-fg-muted">
+        {t(locale, "join.result")}
+        <span className="normal-case tracking-normal">
+          {t(locale, "join.rowsCount", { count: frame.resultRows.length })}
+        </span>
+      </h4>
+      <div
+        className="overflow-x-auto rounded-lg border border-line"
+        style={minRows ? { minHeight: `calc(2.25rem + ${minRows} * 2.5rem)` } : undefined}
+      >
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="bg-surface-2 text-fg-muted">
+            <tr>
+              {columns.map((c) => (
+                <th key={c} scope="col" className="whitespace-nowrap px-2 py-2 font-mono font-medium sm:px-3">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {frame.resultRows.length === 0 && (
+              <tr>
+                <td colSpan={columns.length} className="px-3 py-4 text-center text-fg-muted">
+                  {t(locale, "join.resultEmpty")}
+                </td>
+              </tr>
+            )}
+            {frame.resultRows.map((row) => (
+              <tr
+                key={`${row.leftRowId ?? "null"}-${row.rightRowId ?? "null"}`}
+                className={`border-t border-line ${row.isNew ? "motion-safe:animate-row-new" : ""}`}
+              >
+                {row.cells.map((cell, ci) => (
+                  <td key={ci} className="whitespace-nowrap px-2 py-2 sm:px-3">
+                    <CellValue value={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 function CellValue({ value }: { value: Cell }) {
   if (value === null) return <span className="font-mono text-xs font-semibold text-null">NULL</span>;
@@ -284,7 +392,7 @@ function SourceTable({
       <h4 className="mb-2 font-mono text-sm font-semibold text-fg">{table.name}</h4>
       <div className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="bg-surface-muted text-fg-muted">
+          <thead className="bg-surface-2 text-fg-muted">
             <tr>
               <th scope="col" className="w-6 px-1" />
               {table.columns.map((c) => (
@@ -360,7 +468,7 @@ function ComparisonBadge({ frame, locale }: { frame: JoinFrame; locale: Locale }
       {c && (
         <span
           className={`rounded-full px-3 py-1.5 font-mono text-sm font-semibold whitespace-nowrap ${
-            c.isMatch ? "bg-matched text-on-status" : "bg-skipped-soft text-skipped"
+            c.isMatch ? "bg-matched text-on-status" : "bg-skipped text-on-skipped"
           }`}
         >
           {formatCell(c.leftValue)} = {formatCell(c.rightValue)} <span aria-hidden>{c.isMatch ? "✓" : "✗"}</span>
@@ -404,7 +512,7 @@ function Legend({ locale }: { locale: Locale }) {
 
 const KEYWORD_SPLIT = new RegExp(`\\b(${SQL_KEYWORDS.join("|")})\\b`);
 
-function SqlBlock({ sql }: { sql: string }) {
+export function SqlBlock({ sql }: { sql: string }) {
   const parts: ReactNode[] = sql.split(KEYWORD_SPLIT).map((part, i) =>
     i % 2 === 1 ? (
       <span key={i} className="font-semibold text-code-keyword">
@@ -434,7 +542,7 @@ function Venn({
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const fill = (on: boolean) =>
-    `transition-colors duration-500 motion-reduce:transition-none ${on ? "fill-accent/80" : "fill-surface-muted"}`;
+    `transition-colors duration-500 motion-reduce:transition-none ${on ? "fill-accent/80" : "fill-surface-2"}`;
   const A = { cx: 52, cy: 42, r: 32 };
   const B = { cx: 88, cy: 42, r: 32 };
 

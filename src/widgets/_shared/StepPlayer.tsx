@@ -149,7 +149,7 @@ export default function StepPlayer({
       <div className="flex items-center gap-3">
         {/* Click to jump. Keyboard users have ← → instead. */}
         <div aria-hidden onClick={onBarClick} className="flex-1 cursor-pointer py-2">
-          <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
+          <div className="h-2 overflow-hidden rounded-full bg-surface-2">
             <div
               className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
               style={{ width: `${progress}%` }}

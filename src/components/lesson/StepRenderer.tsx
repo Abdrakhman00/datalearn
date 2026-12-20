@@ -7,13 +7,16 @@ import type { Locale, Step } from "@/types/content";
 export default function StepRenderer({
   step,
   locale,
+  headingIds,
 }: {
   step: Step;
   locale: Locale;
+  /** Anchor ids for a text step's headings (see src/lib/outline.ts). */
+  headingIds?: string[];
 }) {
   switch (step.type) {
     case "text":
-      return <TextStep step={step} locale={locale} />;
+      return <TextStep step={step} locale={locale} headingIds={headingIds} />;
     case "widget":
       return <WidgetStep step={step} locale={locale} />;
     case "quiz":

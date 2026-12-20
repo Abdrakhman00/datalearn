@@ -91,7 +91,7 @@ function renderInline(text: string): ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-fg"
+          className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.9em] text-fg"
         >
           {part.slice(1, -1)}
         </code>
@@ -111,7 +111,7 @@ function renderInline(text: string): ReactNode[] {
   });
 }
 
-function renderBlock(block: Block, key: number): ReactNode {
+function renderBlock(block: Block, key: number, headingId?: string): ReactNode {
   switch (block.kind) {
     case "heading": {
       const styles = {
@@ -122,7 +122,11 @@ function renderBlock(block: Block, key: number): ReactNode {
       // Lesson pages already have an <h1>: # and ## become <h2>, ### becomes <h3>.
       const Tag = block.level === 3 ? "h3" : "h2";
       return (
-        <Tag key={key} className={`${styles[block.level]} mt-8 text-fg first:mt-0`}>
+        <Tag
+          key={key}
+          id={headingId}
+          className={`${styles[block.level]} mt-8 text-fg first:mt-0`}
+        >
           {renderInline(block.text)}
         </Tag>
       );
@@ -159,14 +163,20 @@ function renderBlock(block: Block, key: number): ReactNode {
 export default function TextStep({
   step,
   locale,
+  headingIds = [],
 }: {
   step: TextStepData;
   locale: Locale;
+  /** Anchor ids for this step's headings, in order (from src/lib/outline.ts). */
+  headingIds?: string[];
 }) {
   const blocks = parseBlocks(getLocalized(step.body, locale));
+  let h = 0;
   return (
     <div className="space-y-5 text-[1.0625rem] leading-8 text-fg">
-      {blocks.map(renderBlock)}
+      {blocks.map((block, i) =>
+        renderBlock(block, i, block.kind === "heading" ? headingIds[h++] : undefined),
+      )}
     </div>
   );
 }
