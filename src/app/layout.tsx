@@ -4,16 +4,31 @@ import Script from "next/script";
 import { UMAMI_DOMAINS, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "@/lib/analytics";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
 import { ANNOUNCEMENT_INIT_SCRIPT } from "@/lib/announcement";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const description =
+  "Data courses and practice — SQL, Python, BI and data engineering. Hard topics made simple with step-by-step visualizations.";
+
 export const metadata: Metadata = {
-  title: { default: "DataLearn", template: "%s · DataLearn" },
-  description:
-    "Data courses and practice — SQL, Python, BI and data engineering. Hard topics made simple with step-by-step visualizations.",
+  // Makes relative URLs (Open Graph image, canonical links) absolute.
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description,
+  applicationName: SITE_NAME,
+  // The image itself comes from app/opengraph-image.tsx.
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title: SITE_NAME, description },
 };
 
 // The root layout sits above [locale], so it cannot read the locale param.

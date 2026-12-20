@@ -2,7 +2,7 @@ import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import AnnouncementDismiss from "@/components/layout/AnnouncementDismiss";
 import { cx, onAccentRing } from "@/components/ui/styles";
-import { lessonPath } from "@/lib/content";
+import { firstLessonPath } from "@/lib/content";
 import { t } from "@/lib/i18n";
 import type { Locale } from "@/types/content";
 
@@ -15,7 +15,7 @@ export default function AnnouncementBar({ locale }: { locale: Locale }) {
           <Sparkles aria-hidden className="size-4 shrink-0" />
           <span>{t(locale, "announce.text")}</span>
           <Link
-            href={lessonPath(locale, "sql", "joins", "join-basics")}
+            href={firstLessonPath(locale, "sql")}
             className={cx("rounded font-semibold underline underline-offset-4", onAccentRing)}
           >
             {t(locale, "announce.cta")}

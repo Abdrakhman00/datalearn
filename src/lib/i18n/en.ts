@@ -24,8 +24,8 @@ const en = {
   "mega.roadmapLink": "see the roadmap",
   "mega.viewAll": "View all topics",
 
-  "announce.text": "New: step-by-step JOIN trainer — free",
-  "announce.cta": "Try it now",
+  "announce.text": "Free SQL course: Basics + JOINs with interactive practice",
+  "announce.cta": "Start lesson 1",
   "announce.dismiss": "Dismiss announcement",
 
   "footer.tagline": "Data courses and practice — hard topics made simple with step-by-step visualizations.",
