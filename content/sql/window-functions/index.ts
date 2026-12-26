@@ -1,4 +1,8 @@
 import type { Module } from "@/types/content";
+import ranking from "@content/sql/window-functions/ranking";
+import runningLag from "@content/sql/window-functions/running-lag";
+import topN from "@content/sql/window-functions/top-n";
+import windowBasics from "@content/sql/window-functions/window-basics";
 
 const windowFunctions: Module = {
   id: "window-functions",
@@ -6,8 +10,8 @@ const windowFunctions: Module = {
   shortDescription: { en: "Rankings and running totals without losing rows." },
   icon: "rows",
   color: "violet",
-  status: "soon",
-  lessons: [],
+  status: "live",
+  lessons: [windowBasics, ranking, topN, runningLag],
 };
 
 export default windowFunctions;

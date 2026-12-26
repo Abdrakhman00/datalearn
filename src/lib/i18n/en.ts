@@ -493,6 +493,61 @@ const en = {
   "gp.fb.columns": "Your columns: {actual}. The answer needs: {expected}.",
   "gp.statusColumn": "Verdict",
 
+  // Window widget: UI.
+  "win.sql": "Your query",
+  "win.phase.intro": "The plan",
+  "win.phase.arrange": "OVER · build the windows",
+  "win.phase.compute": "Compute · one row at a time",
+  "win.phase.summary": "Result",
+  "win.skipToResult": "Skip to result →",
+  "win.rowsInOut": "{count} rows in · {count} rows out",
+  "win.rowsKept": "{count} rows in · {kept} pass WHERE",
+  "win.status.kept": "Passes WHERE",
+  "win.status.removed": "Removed by WHERE",
+  "win.newColumn": "new column",
+  "win.partition": "{column} = {value}",
+  "win.wholeTable": "whole table · one window",
+  "win.pending": "not computed yet",
+  "win.statusColumn": "Status",
+  "win.status.active": "Current row",
+  "win.status.window": "In this row's window",
+  "win.legend": "Legend",
+  "win.preview.label": "Window function demo, playing automatically. Hover or focus to pause.",
+  "win.preview.paused": "Paused",
+
+  // Window widget: narration. {label} = current row, {part} = its partition.
+  "win.narr.intro":
+    "A window function adds a new column and keeps every row: {count} rows of {table} go in, {count} rows come out. For each row it looks at a window of related rows.",
+  "win.narr.partition":
+    "PARTITION BY {column} splits the rows into {count} windows: {list}. Unlike GROUP BY, nothing collapses — every row stays.",
+  "win.narr.noPartition": "There is no PARTITION BY, so there is one window: all {count} rows of {table}.",
+  "win.narr.order": "ORDER BY {order} sorts the rows inside each window.",
+  "win.narr.orderAll": "ORDER BY {order} sorts the rows inside the window.",
+  "win.narr.agg": "{label}: {agg} over all {count} rows of {part} = {value}.",
+  "win.narr.running": "{label}: {agg} over the first {count} rows of {part}, up to this row = {value}.",
+  "win.narr.running.first": "{label}: the first row of {part}, so {agg} sees just itself = {value}.",
+  "win.narr.running.peers":
+    "{label}: ties with {peers} on ORDER BY, and tied rows count together — {agg} over {count} rows = {value}.",
+  "win.narr.rowNumber": "{label} is row {n} of {part}, so ROW_NUMBER = {n}.",
+  "win.narr.rowNumber.tie": "{label} is row {n} of {part}, so ROW_NUMBER = {n} — even though it ties with {peers}.",
+  "win.narr.rank": "RANK = {value}: {ahead} rows are ahead of {label}.",
+  "win.narr.rank.one": "RANK = {value}: 1 row is ahead of {label}.",
+  "win.narr.rank.tie": "RANK = {value}: tied rows share a rank, and {ahead} rows are ahead of them.",
+  "win.narr.dense": "DENSE_RANK = {value}: {value} distinct {order} values so far.",
+  "win.narr.dense.tie": "DENSE_RANK = {value}: tied values count once, so there is no gap.",
+  "win.narr.lag": "{label}: {offset} row back is {target}, so {fn} = {value}.",
+  "win.narr.lag.none": "{label}: there is no row {offset} back in {part}, so {fn} = NULL.",
+  "win.narr.lead": "{label}: {offset} row ahead is {target}, so {fn} = {value}.",
+  "win.narr.lead.none": "{label}: there is no row {offset} ahead in {part}, so {fn} = NULL.",
+  "win.narr.summary": "Done: {count} rows in, {count} rows out — each one with its new column.",
+  "win.narr.introFilter":
+    "Two steps. Step 1 (inside WITH {name}) adds the window column to all {count} rows of {table}. Step 2 filters {name} — WHERE can't use a window function directly, but it can filter an ordinary column of {name}.",
+  "win.narr.filter": "Step 2: the main query reads {name} like a normal table. WHERE {cond} keeps {kept} of {count} rows: {list}.",
+  "win.narr.filter.none": "Step 2: the main query reads {name} like a normal table. WHERE {cond} keeps none of the {count} rows.",
+  "win.narr.summaryFilter": "Done: {count} rows got a window value, and {kept} of them passed the filter.",
+  "win.narr.running.rowsTie":
+    "{label}: ties with {peers}, but a ROWS frame stops exactly at this row — {agg} over the first {count} rows = {value}.",
+
   // Subquery practice.
   "sp.rows.instructions": "Tick every row the query returns, then press Check.",
   "sp.include": "{label} is in the result",

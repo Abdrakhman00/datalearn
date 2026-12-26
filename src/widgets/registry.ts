@@ -9,6 +9,7 @@ import QueryBuilder from "@/widgets/query-builder";
 import QueryPipeline from "@/widgets/query-pipeline";
 import Subquery from "@/widgets/subquery";
 import SubqueryPractice from "@/widgets/subquery-practice";
+import WindowWidget from "@/widgets/window";
 
 // Widget registry: maps a step's `widgetId` to a React component.
 //
@@ -34,4 +35,5 @@ export const widgetRegistry: Record<string, ComponentType<any>> = {
   subquery: Subquery,
   cte: Cte,
   "subquery-practice": SubqueryPractice,
+  window: WindowWidget,
 };
