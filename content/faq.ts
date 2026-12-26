@@ -38,7 +38,7 @@ export const faq: FaqItem[] = [
     id: "next",
     question: { en: "What's coming next?" },
     answer: {
-      en: "SQL Basics and GROUP BY are next, then window functions, subqueries and CTEs, and interview practice. After SQL: Python, pandas, Power BI and statistics. See the roadmap above.",
+      en: "GROUP BY and aggregation is next, then window functions, subqueries and CTEs, and SQL interview practice. After SQL: Python, pandas, Power BI and statistics. See the roadmap above.",
     },
   },
 ];

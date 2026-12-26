@@ -40,6 +40,13 @@ const en = {
   "privacy.contactBody": "Questions about your data, or want your email deleted? Write to us:",
   "privacy.contactSoon": "Contact email coming soon.",
 
+  // 404 page
+  "notFound.eyebrow": "Error 404",
+  "notFound.title": "This page doesn't exist",
+  "notFound.body": "The link may be broken or the page may have moved. Pick up the SQL course or head back home.",
+  "notFound.home": "Back to home",
+  "notFound.course": "Start the SQL course",
+
   // Landing: hero
   "home.hero.before": "See how",
   "home.hero.highlight": "data",
@@ -83,7 +90,7 @@ const en = {
   "home.how.step2.title": "Try it yourself",
   "home.how.step2.body": "Change the inputs, step back and forth, and see exactly how the result changes.",
   "home.how.step3.title": "Check with a task",
-  "home.how.step3.body": "Short interview-style tasks confirm it stuck. Coming soon.",
+  "home.how.step3.body": "Quick quizzes in every lesson and a practice lesson at the end of each module confirm it stuck.",
   "home.how.mockLabel": "Sketch of a lesson screen: lesson list, explanation, two tables and a player",
 
   // Landing: comparison
@@ -105,7 +112,7 @@ const en = {
   "home.compare.r3.us": "One step at a time, forward and back",
   "home.compare.r4.topic": "Practice",
   "home.compare.r4.video": "Usually separate, if at all",
-  "home.compare.r4.us": "Tasks inside the lesson (coming soon)",
+  "home.compare.r4.us": "Quizzes and practice tasks inside the course",
   "home.compare.r5.topic": "A human voice",
   "home.compare.r5.video": "A teacher talking you through it",
   "home.compare.r5.us": "Written narration only",
