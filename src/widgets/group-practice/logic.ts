@@ -65,7 +65,7 @@ export function parseAnswer(raw: string): Cell | undefined {
   return Number.isFinite(n) ? n : s;
 }
 
-function sameValue(answer: Cell | undefined, expected: Cell): boolean {
+export function sameValue(answer: Cell | undefined, expected: Cell): boolean {
   if (answer === undefined) return false;
   if (answer === null || expected === null) return answer === expected;
   if (typeof expected === "number") return typeof answer === "number" && Math.abs(answer - expected) < 0.01;

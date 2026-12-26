@@ -14,7 +14,7 @@ import { employees, employeesWithNulls } from "@/widgets/query-pipeline/data";
 // a JOIN are computed by the JOIN widget's own logic, so they always match
 // what learners saw there. Dana has no orders: after LEFT JOIN she is one row
 // full of NULLs, so COUNT(*) says 1 while COUNT(orders.id) says 0.
-const orders: JoinTable = {
+export const orders: JoinTable = {
   name: "orders",
   columns: ["id", "user_id", "product", "amount"],
   rows: [

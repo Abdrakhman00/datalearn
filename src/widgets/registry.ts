@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import Cte from "@/widgets/cte";
 import GroupBy from "@/widgets/group-by";
 import GroupPractice from "@/widgets/group-practice";
 import JoinPractice from "@/widgets/join-practice";
@@ -6,6 +7,8 @@ import JoinVisualizer from "@/widgets/join-visualizer";
 import PredictOutput from "@/widgets/predict-output";
 import QueryBuilder from "@/widgets/query-builder";
 import QueryPipeline from "@/widgets/query-pipeline";
+import Subquery from "@/widgets/subquery";
+import SubqueryPractice from "@/widgets/subquery-practice";
 
 // Widget registry: maps a step's `widgetId` to a React component.
 //
@@ -28,4 +31,7 @@ export const widgetRegistry: Record<string, ComponentType<any>> = {
   "query-builder": QueryBuilder,
   "group-by": GroupBy,
   "group-practice": GroupPractice,
+  subquery: Subquery,
+  cte: Cte,
+  "subquery-practice": SubqueryPractice,
 };

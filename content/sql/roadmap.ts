@@ -23,14 +23,14 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "subqueries-ctes",
     title: { en: "Subqueries & CTEs" },
-    description: { en: "Build big queries from small readable steps." },
-    status: "next",
+    description: { en: "Subqueries, EXISTS and WITH — build big queries from small readable steps." },
+    status: "done",
   },
   {
     id: "window-functions",
     title: { en: "Window Functions" },
     description: { en: "Rankings and running totals, frame by frame." },
-    status: "later",
+    status: "next",
   },
   {
     id: "interview-practice",
