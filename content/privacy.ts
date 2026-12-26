@@ -8,7 +8,7 @@ export const privacyPolicy: LegalDoc = {
   title: { en: "Privacy policy" },
   updated: "2026-12-26",
   summary: {
-    en: "Short version: we collect your email only if you give it to us or create an account, we count page visits without cookies, and your lesson progress stays in your browser. We don't sell data and we don't show ads.",
+    en: "Short version: we collect your email only if you give it to us or create an account, we count page visits without cookies, and your lesson progress stays in your browser unless you sign in to save it to your account. We don't sell data and we don't show ads.",
   },
   operator: null,
   contactEmail: null,
@@ -31,7 +31,9 @@ export const privacyPolicy: LegalDoc = {
           "",
           "**Anonymous usage statistics.** We use Umami to count visits. It records which pages are opened, the referring website, browser, operating system, device type and country, plus actions such as \"lesson completed\" or \"quiz answered\". Umami does not use cookies, does not store your IP address and cannot identify you or follow you across other websites.",
           "",
-          "**Data that stays in your browser.** Your lesson progress, light or dark theme and dismissed announcements are saved in your browser's local storage. They are never sent to us; clearing your browser data removes them.",
+          "**Your lesson progress.** Without an account, it stays in your browser's local storage and is never sent to us. When you sign in, we also store which lessons you completed, and when, in your account — so it's there on every device. Signing out removes the copy from that browser.",
+          "",
+          "**Data that stays in your browser.** Your light or dark theme and dismissed announcements are saved in your browser's local storage. They are never sent to us; clearing your browser data removes them.",
           "",
           "**Technical logs.** Our hosting provider processes technical data such as IP addresses and request details to deliver the pages and protect the site from abuse.",
         ].join("\n"),
@@ -65,7 +67,7 @@ export const privacyPolicy: LegalDoc = {
         en: [
           "We rely on a few providers that process data on our behalf:",
           "",
-          "- **Supabase** — stores the email list and user accounts, and sends sign-in emails.",
+          "- **Supabase** — stores the email list, user accounts and their lesson progress, and sends sign-in emails.",
           "- **Google** — only if you choose “Continue with Google”, to confirm who you are.",
           "- **Umami** — anonymous visit statistics.",
           "- **Vercel** — hosts the website.",
