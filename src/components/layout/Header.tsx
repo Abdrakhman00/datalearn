@@ -1,6 +1,7 @@
 import { CircleQuestionMark, Dumbbell, Map as MapIcon, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import AuthButton from "@/components/layout/AuthButton";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import LearnMenu from "@/components/layout/LearnMenu";
 import Logo from "@/components/layout/Logo";
@@ -77,6 +78,9 @@ export default function Header({ locale }: { locale: Locale }) {
           {/* usePathname may suspend under Cache Components for unknown params. */}
           <Suspense fallback={null}>
             <LanguageSwitcher locale={locale} />
+          </Suspense>
+          <Suspense fallback={<span aria-hidden className="inline-block size-9" />}>
+            <AuthButton locale={locale} />
           </Suspense>
           <Button href={startHref} pill size="sm" className="hidden sm:inline-flex">
             {t(locale, "nav.startLearning")}

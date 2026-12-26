@@ -6,9 +6,9 @@ import type { LegalDoc } from "@/types/content";
 // shown) before launch.
 export const privacyPolicy: LegalDoc = {
   title: { en: "Privacy policy" },
-  updated: "2026-12-20",
+  updated: "2026-12-26",
   summary: {
-    en: "Short version: we collect your email only if you give it to us, we count page visits without cookies, and your lesson progress stays in your browser. We don't sell data and we don't show ads.",
+    en: "Short version: we collect your email only if you give it to us or create an account, we count page visits without cookies, and your lesson progress stays in your browser. We don't sell data and we don't show ads.",
   },
   operator: null,
   contactEmail: null,
@@ -27,6 +27,8 @@ export const privacyPolicy: LegalDoc = {
         en: [
           "**Your email address — only if you enter it.** When you sign up for updates, we store your email, where on the site you signed up (for example, \"early access\"), the site language and the date.",
           "",
+          "**Your account — only if you sign in.** When you sign in with an email link, we store your email address. When you sign in with Google, Google shares your email address and name with us; we don't get your Google password or access to anything else in your Google account. We also store when the account was created and when you last signed in.",
+          "",
           "**Anonymous usage statistics.** We use Umami to count visits. It records which pages are opened, the referring website, browser, operating system, device type and country, plus actions such as \"lesson completed\" or \"quiz answered\". Umami does not use cookies, does not store your IP address and cannot identify you or follow you across other websites.",
           "",
           "**Data that stays in your browser.** Your lesson progress, light or dark theme and dismissed announcements are saved in your browser's local storage. They are never sent to us; clearing your browser data removes them.",
@@ -41,6 +43,7 @@ export const privacyPolicy: LegalDoc = {
       body: {
         en: [
           "- To email you when new lessons, practice tasks or courses go live, and about early access.",
+          "- To let you sign in to your account.",
           "- To understand which lessons and pages help people learn, so we can improve them.",
           "- To keep the site secure and working.",
           "",
@@ -62,7 +65,8 @@ export const privacyPolicy: LegalDoc = {
         en: [
           "We rely on a few providers that process data on our behalf:",
           "",
-          "- **Supabase** — stores the email list.",
+          "- **Supabase** — stores the email list and user accounts, and sends sign-in emails.",
+          "- **Google** — only if you choose “Continue with Google”, to confirm who you are.",
           "- **Umami** — anonymous visit statistics.",
           "- **Vercel** — hosts the website.",
           "",
@@ -74,14 +78,14 @@ export const privacyPolicy: LegalDoc = {
       id: "cookies",
       title: { en: "Cookies" },
       body: {
-        en: "We don't use cookies for analytics or advertising. If we ever add advertising or tracking tools that need cookies, we will update this policy and ask for your consent first.",
+        en: "When you sign in, we set cookies that keep you signed in. They are strictly necessary for your account to work and are removed when you sign out. We don't use cookies for analytics or advertising. If we ever add advertising or tracking tools that need cookies, we will update this policy and ask for your consent first.",
       },
     },
     {
       id: "retention",
       title: { en: "How long we keep data" },
       body: {
-        en: "We keep your email until you unsubscribe or ask us to delete it. Usage statistics are anonymous and kept in aggregate form.",
+        en: "We keep your email until you unsubscribe or ask us to delete it, and your account until you ask us to delete it. Usage statistics are anonymous and kept in aggregate form.",
       },
     },
     {
