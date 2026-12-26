@@ -6,7 +6,9 @@ import { getLocalized, t, type TranslationKey } from "@/lib/i18n";
 import type { Locale, LocalizedText } from "@/types/content";
 import Cte from "@/widgets/cte";
 import Subquery from "@/widgets/subquery";
+import WindowWidget from "@/widgets/window";
 import {
+  askLabel,
   formatCell,
   gradeChoose,
   gradeRows,
@@ -67,7 +69,8 @@ export default function SubqueryPractice({ mode, ...props }: SubqueryPracticePro
 
 // ---------------------------------------------------------------- pieces
 
-const KEYWORD_SPLIT = /\b(WITH|SELECT|FROM|WHERE|GROUP BY|AS|NOT IN|NOT EXISTS|EXISTS|IN|AND|OR|COUNT|SUM|AVG|MIN|MAX|IS NOT NULL|IS NULL)\b/;
+const KEYWORD_SPLIT =
+  /\b(WITH|SELECT|FROM|WHERE|GROUP BY|AS|NOT IN|NOT EXISTS|EXISTS|IN|AND|OR|COUNT|SUM|AVG|MIN|MAX|IS NOT NULL|IS NULL|OVER|PARTITION BY|ORDER BY|DESC|ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW|ROW_NUMBER|DENSE_RANK|RANK|LAG|LEAD)\b/;
 
 function SqlText({ lines }: { lines: string[] }) {
   return (
@@ -137,11 +140,9 @@ function Hint({ hint, locale }: { hint?: LocalizedText; locale: Locale }) {
 
 /** The matching visualizer, run on the task's query. */
 function Watch({ spec, locale }: { spec: PracticeSpec; locale: Locale }) {
-  return spec.widget === "subquery" ? (
-    <Subquery locale={locale} outer={spec.outer} inner={spec.inner} query={spec.query} />
-  ) : (
-    <Cte locale={locale} source={spec.source} query={spec.query} />
-  );
+  if (spec.widget === "subquery") return <Subquery locale={locale} outer={spec.outer} inner={spec.inner} query={spec.query} />;
+  if (spec.widget === "window") return <WindowWidget locale={locale} dataset={spec.dataset} query={spec.query} />;
+  return <Cte locale={locale} source={spec.source} query={spec.query} />;
 }
 
 // ---------------------------------------------------------------- rows
@@ -257,6 +258,7 @@ function VerdictLegend({ labels, locale }: { labels: Record<"correct" | "missed"
 
 function Value({ locale, task, spec, hint }: TaskProps & { spec: PracticeSpec }) {
   const sql = useMemo(() => specSql(spec), [spec]);
+  const ask = useMemo(() => askLabel(spec), [spec]);
   const [answer, setAnswer] = useState("");
   const [grade, setGrade] = useState<ValueGrade | null>(null);
   const [watching, setWatching] = useState(false);
@@ -284,7 +286,7 @@ function Value({ locale, task, spec, hint }: TaskProps & { spec: PracticeSpec })
         className="space-y-2"
       >
         <label className="block text-sm text-fg-muted">
-          {t(locale, "sp.value.instructions")}
+          {ask ? t(locale, "sp.value.cellInstructions", ask) : t(locale, "sp.value.instructions")}
           <input
             type="text"
             inputMode="decimal"

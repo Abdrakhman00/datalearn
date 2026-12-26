@@ -29,13 +29,13 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "window-functions",
     title: { en: "Window Functions" },
-    description: { en: "Rankings and running totals, frame by frame." },
-    status: "next",
+    description: { en: "Rankings, top N per group and running totals — without losing rows." },
+    status: "done",
   },
   {
     id: "interview-practice",
     title: { en: "SQL Interview Practice" },
     description: { en: "Interview-style tasks with step-by-step checks." },
-    status: "later",
+    status: "next",
   },
 ];

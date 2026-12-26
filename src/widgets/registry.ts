@@ -8,6 +8,7 @@ import PredictOutput from "@/widgets/predict-output";
 import QueryBuilder from "@/widgets/query-builder";
 import QueryPipeline from "@/widgets/query-pipeline";
 import Subquery from "@/widgets/subquery";
+import SqlEditor from "@/widgets/sql-editor";
 import SubqueryPractice from "@/widgets/subquery-practice";
 import WindowWidget from "@/widgets/window";
 
@@ -36,4 +37,5 @@ export const widgetRegistry: Record<string, ComponentType<any>> = {
   cte: Cte,
   "subquery-practice": SubqueryPractice,
   window: WindowWidget,
+  "sql-editor": SqlEditor,
 };

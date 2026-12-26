@@ -312,6 +312,22 @@ function passesFilter(q: WindowQuery, cells: Cell[]): boolean {
   return checkRow(row, 0, q.filter.where).result === true;
 }
 
+/** Per source row (table order): every window function's value. */
+export function computeRowValues(table: Table, q: WindowQuery): Cell[][] {
+  return computeAll(table, q).values;
+}
+
+/** Per source row (table order): is it in the result (passes the filter)? */
+export function computeKept(table: Table, q: WindowQuery): boolean[] {
+  const { values } = computeAll(table, q);
+  return table.rows.map((_, i) => passesFilter(q, cellsOf(table, q, i, values[i])));
+}
+
+/** Names a source row in narration and tasks: "Alice", "North Mar 2". */
+export function rowLabel(table: Table, i: number): string {
+  return labelOf(table, i);
+}
+
 /** The correct result, computed directly (no trace), in window order. */
 export function computeWindowResult(table: Table, q: WindowQuery): WindowResult {
   const { values } = computeAll(table, q);

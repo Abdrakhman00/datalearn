@@ -1,12 +1,14 @@
 // Pure grading for the subquery-practice widget. No React.
 //
-// A task points at a query for one of two visualizers: "subquery" (WHERE
-// subqueries) or "cte" (WITH / FROM subqueries). Results always come from those
+// A task points at a query for one of three visualizers: "subquery" (WHERE
+// subqueries), "cte" (WITH / FROM subqueries) or "window" (window functions). Results always come from those
 // widgets' own logic, so practice and visualization can never disagree.
 //
 // rows:   the learner ticks every row the query returns. Candidates are the
-//         outer table's rows (subquery) or the temporary table's rows (cte).
-// value:  the query returns one value; the learner types it.
+//         outer table's rows (subquery), the temporary table's rows (cte) or
+//         the source table's rows (window — rows the filter keeps).
+// value:  the query returns one value; the learner types it. A window task
+//         can instead ask for one cell: column `ask.column` of source row `ask.row`.
 // choose: several queries; the learner ticks every one that returns the same
 //         rows as the solution (row order ignored — SQL promises none).
 
@@ -16,13 +18,31 @@ import { parseAnswer, sameValue } from "@/widgets/group-practice/logic";
 import { checkRow, formatCell, type Cell, type Table } from "@/widgets/query-pipeline/logic";
 import { TABLES as SQ_TABLES, type TableId as SqTableId } from "@/widgets/subquery/data";
 import { computeSubqueryResult, generateSqlLines as sqSql, type SubqueryQuery } from "@/widgets/subquery/logic";
+import { TABLES as WIN_TABLES, type TableId as WinTableId } from "@/widgets/window/data";
+import {
+  computeKept,
+  computeRowValues,
+  computeWindowResult,
+  fnColumn,
+  generateSqlLines as winSql,
+  rowLabel as winRowLabel,
+  type Table as WinTable,
+  type WindowQuery,
+} from "@/widgets/window/logic";
 
 export { formatCell };
 export type { Cell };
 
 export type PracticeSpec =
   | { widget: "subquery"; outer?: SqTableId; inner?: SqTableId; query: SubqueryQuery }
-  | { widget: "cte"; source?: CteTableId; query: CteQuery };
+  | { widget: "cte"; source?: CteTableId; query: CteQuery }
+  | { widget: "window"; dataset?: WinTableId; query: WindowQuery; ask?: CellAsk };
+
+/** One cell of a window query: `column` (a window column's name) of source row `row`. */
+export interface CellAsk {
+  row: number;
+  column: string;
+}
 
 export interface SpecResult {
   columns: string[];
@@ -40,7 +60,12 @@ function cteSource(spec: Extract<PracticeSpec, { widget: "cte" }>): Table {
   return CTE_TABLES[spec.source ?? "employees"];
 }
 
+function winTable(spec: Extract<PracticeSpec, { widget: "window" }>): WinTable {
+  return WIN_TABLES[spec.dataset ?? "employees"];
+}
+
 export function runSpec(spec: PracticeSpec): SpecResult {
+  if (spec.widget === "window") return computeWindowResult(winTable(spec), spec.query);
   if (spec.widget === "subquery") {
     const { outer, inner } = sqTables(spec);
     const r = computeSubqueryResult(outer, inner, spec.query);
@@ -56,6 +81,7 @@ export function specSql(spec: PracticeSpec): string[] {
     const { outer, inner } = sqTables(spec);
     return sqSql(outer, inner, spec.query).map((l) => l.text);
   }
+  if (spec.widget === "window") return winSql(winTable(spec), spec.query).map((l) => l.text);
   return cteSql(cteSource(spec), spec.query).map((l) => l.text);
 }
 
@@ -73,6 +99,14 @@ function rowLabel(table: Table, i: number): string {
 
 /** Rows the learner chooses from, and which of them are in the result. */
 export function rowCandidates(spec: PracticeSpec): { candidates: Candidate[]; inResult: boolean[] } {
+  if (spec.widget === "window") {
+    // Every source column, so the learner can rank without scrolling back.
+    const table = winTable(spec);
+    return {
+      candidates: table.rows.map((row) => ({ label: table.columns.map((c) => formatCell(row[c] ?? null)).join(" · ") })),
+      inResult: computeKept(table, spec.query),
+    };
+  }
   if (spec.widget === "subquery") {
     const { outer, inner } = sqTables(spec);
     const kept = computeSubqueryResult(outer, inner, spec.query).rowIds;
@@ -117,7 +151,18 @@ export interface ValueGrade {
 
 /** The single value a one-row, one-column query returns. */
 export function expectedValue(spec: PracticeSpec): Cell {
+  if (spec.widget === "window" && spec.ask) {
+    const { row, column } = spec.ask;
+    const k = spec.query.functions.findIndex((f) => fnColumn(f) === column);
+    return computeRowValues(winTable(spec), spec.query)[row]?.[k] ?? null;
+  }
   return runSpec(spec).rows[0]?.[0] ?? null;
+}
+
+/** For a cell task: the column and the row's name ("Farah", "North Mar 2"). */
+export function askLabel(spec: PracticeSpec): { column: string; label: string } | null {
+  if (spec.widget !== "window" || !spec.ask) return null;
+  return { column: spec.ask.column, label: winRowLabel(winTable(spec), spec.ask.row) };
 }
 
 export function gradeValue(spec: PracticeSpec, raw: string): ValueGrade {
