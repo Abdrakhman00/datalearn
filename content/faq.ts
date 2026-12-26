@@ -5,7 +5,7 @@ export const faq: FaqItem[] = [
     id: "what",
     question: { en: "What is DataLearn?" },
     answer: {
-      en: "A learning platform for the data field: SQL, Python, pandas, Power BI, statistics and data engineering. Every course combines short lessons, step-by-step visualizations that make hard topics easy to see, and hands-on practice. SQL comes first — the SQL Basics, JOINs, GROUP BY, Subqueries & CTEs and Window Functions modules are live today.",
+      en: "A learning platform for the data field: SQL, Python, pandas, Power BI, statistics and data engineering. Every course combines short lessons, step-by-step visualizations that make hard topics easy to see, and hands-on practice. SQL comes first — the full SQL course is live today: Basics, JOINs, GROUP BY, Subqueries & CTEs, Window Functions and Interview Practice.",
     },
   },
   {
@@ -24,7 +24,7 @@ export const faq: FaqItem[] = [
     id: "interviews",
     question: { en: "Is it good for interview prep?" },
     answer: {
-      en: "JOINs come up in almost every data analyst interview, and seeing how they work row by row makes the tricky cases (missing matches, NULLs, duplicates) much easier to reason about. A dedicated SQL interview practice module with interview-style tasks is in the works.",
+      en: "JOINs come up in almost every data analyst interview, and seeing how they work row by row makes the tricky cases (missing matches, NULLs, duplicates) much easier to reason about. The Interview Practice module then has you write real SQL for interview-style questions and checks every answer.",
     },
   },
   {
@@ -38,7 +38,7 @@ export const faq: FaqItem[] = [
     id: "next",
     question: { en: "What's coming next?" },
     answer: {
-      en: "SQL interview practice is next. After SQL: Python, pandas, Power BI and statistics. See the roadmap above.",
+      en: "The SQL course is complete. Next: Python, pandas, Power BI and statistics. See the roadmap above.",
     },
   },
 ];

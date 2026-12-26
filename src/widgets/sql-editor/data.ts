@@ -30,9 +30,24 @@ function seed(source: Source): SeedTable {
   };
 }
 
-export const SEED_TABLES: SeedTable[] = [employees, users, orders, WIN_TABLES.scores, WIN_TABLES["daily-sales"]].map(seed);
+// - team: who reports to whom. Mira (the CEO) has no manager: manager_id is
+//   NULL, which is exactly what breaks NOT IN. Managers: Mira, Noah, Omar.
+const team: Source = {
+  name: "team",
+  columns: ["id", "name", "manager_id"],
+  rows: [
+    { id: 1, name: "Mira", manager_id: null },
+    { id: 2, name: "Noah", manager_id: 1 },
+    { id: 3, name: "Omar", manager_id: 1 },
+    { id: 4, name: "Priya", manager_id: 2 },
+    { id: 5, name: "Quinn", manager_id: 2 },
+    { id: 6, name: "Rosa", manager_id: 3 },
+  ],
+};
 
-export type SeedTableName = "employees" | "users" | "orders" | "scores" | "daily_sales";
+export const SEED_TABLES: SeedTable[] = [employees, users, orders, WIN_TABLES.scores, WIN_TABLES["daily-sales"], team].map(seed);
+
+export type SeedTableName = "employees" | "users" | "orders" | "scores" | "daily_sales" | "team";
 
 function literal(v: string | number | null): string {
   if (v === null) return "NULL";

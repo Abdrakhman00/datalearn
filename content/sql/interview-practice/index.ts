@@ -1,5 +1,8 @@
 import type { Module } from "@/types/content";
+import mockInterview from "@content/sql/interview-practice/mock-interview";
 import joinsGrouping from "@content/sql/interview-practice/joins-grouping";
+import subqueriesCtes from "@content/sql/interview-practice/subqueries-ctes";
+import windowFunctions from "@content/sql/interview-practice/window-functions";
 import warmUp from "@content/sql/interview-practice/warm-up";
 
 const interviewPractice: Module = {
@@ -9,7 +12,7 @@ const interviewPractice: Module = {
   icon: "briefcase",
   color: "cyan",
   status: "live",
-  lessons: [warmUp, joinsGrouping],
+  lessons: [warmUp, joinsGrouping, subqueriesCtes, windowFunctions, mockInterview],
 };
 
 export default interviewPractice;

@@ -35,7 +35,7 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "interview-practice",
     title: { en: "SQL Interview Practice" },
-    description: { en: "Interview-style tasks with step-by-step checks." },
-    status: "next",
+    description: { en: "Write real SQL in the browser and get it checked, interview style." },
+    status: "done",
   },
 ];

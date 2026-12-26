@@ -103,7 +103,7 @@ const joinsGrouping: Lesson = {
         tables: ["users", "orders"],
         solution: "SELECT ROUND(100.0 * COUNT(DISTINCT o.user_id) / COUNT(DISTINCT u.id), 1) AS pct\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id;",
         hint: {
-          en: "Count distinct buyers among real users — start FROM users. Counting user_ids in orders alone includes user 7. Multiply by 100.0, not 100, to avoid integer division.",
+          en: "Count distinct buyers among real users — start FROM users. Counting user_ids in orders alone includes user 7. And watch out for integer division: 3 / 4 * 100 is 0, while 100.0 * 3 / 4 is 75.",
         },
         explanation: {
           en: "Three of four users ordered: 75. The LEFT JOIN from users ignores the orphan order, and DISTINCT stops Alice from counting twice.",
