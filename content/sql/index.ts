@@ -15,7 +15,7 @@ const sql: Track = {
   icon: "database",
   color: "blue",
   status: "live",
-  modules: [basics, joins, groupBy, windowFunctions, subqueriesCtes, interviewPractice],
+  modules: [basics, joins, groupBy, subqueriesCtes, windowFunctions, interviewPractice],
 };
 
 export default sql;

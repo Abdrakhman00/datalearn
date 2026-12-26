@@ -17,19 +17,19 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "group-by",
     title: { en: "GROUP BY & Aggregation" },
-    description: { en: "Watch rows collapse into groups." },
+    description: { en: "COUNT, SUM, AVG, GROUP BY and HAVING — watch rows collapse into groups." },
+    status: "done",
+  },
+  {
+    id: "subqueries-ctes",
+    title: { en: "Subqueries & CTEs" },
+    description: { en: "Build big queries from small readable steps." },
     status: "next",
   },
   {
     id: "window-functions",
     title: { en: "Window Functions" },
     description: { en: "Rankings and running totals, frame by frame." },
-    status: "later",
-  },
-  {
-    id: "subqueries-ctes",
-    title: { en: "Subqueries & CTEs" },
-    description: { en: "Build big queries from small readable steps." },
     status: "later",
   },
   {

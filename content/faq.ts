@@ -5,7 +5,7 @@ export const faq: FaqItem[] = [
     id: "what",
     question: { en: "What is DataLearn?" },
     answer: {
-      en: "A learning platform for the data field: SQL, Python, pandas, Power BI, statistics and data engineering. Every course combines short lessons, step-by-step visualizations that make hard topics easy to see, and hands-on practice. SQL comes first — the SQL Basics and JOINs modules are live today.",
+      en: "A learning platform for the data field: SQL, Python, pandas, Power BI, statistics and data engineering. Every course combines short lessons, step-by-step visualizations that make hard topics easy to see, and hands-on practice. SQL comes first — the SQL Basics, JOINs and GROUP BY modules are live today.",
     },
   },
   {
@@ -38,7 +38,7 @@ export const faq: FaqItem[] = [
     id: "next",
     question: { en: "What's coming next?" },
     answer: {
-      en: "GROUP BY and aggregation is next, then window functions, subqueries and CTEs, and SQL interview practice. After SQL: Python, pandas, Power BI and statistics. See the roadmap above.",
+      en: "Subqueries and CTEs are next, then window functions and SQL interview practice. After SQL: Python, pandas, Power BI and statistics. See the roadmap above.",
     },
   },
 ];
