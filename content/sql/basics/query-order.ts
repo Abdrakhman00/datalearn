@@ -125,6 +125,38 @@ const queryOrder: Lesson = {
       correctIndex: 2,
       explanation: { en: "Take the table, filter rows, pick columns, sort, then cut. The first option is the order you write it in." },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. The yearly salary (salary * 12) of everyone whose yearly salary is above 60000. Columns: name, yearly." },
+        tables: ["employees"],
+        starter: "SELECT name, salary * 12 AS yearly\nFROM employees\nWHERE ___ > 60000;",
+        solution: "SELECT name, salary * 12 AS yearly\nFROM employees\nWHERE salary * 12 > 60000;",
+        hint: { en: "WHERE runs before SELECT. Does the name yearly exist yet when WHERE runs?" },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. The names of the 3 highest-paid employees, highest first. Show only the name column." },
+        tables: ["employees"],
+        solution: "SELECT name\nFROM employees\nORDER BY salary DESC\nLIMIT 3;",
+        ordered: true,
+        hint: { en: "ORDER BY can sort by a column that is not in SELECT." },
+      },
+    },
   ],
 };
 

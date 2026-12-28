@@ -75,6 +75,43 @@ const selectColumns: Lesson = {
         en: "FROM names the table. SELECT then chooses which of its columns end up in the result.",
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Now write it yourself",
+          "",
+          "Most lessons end with two short tasks in a real PostgreSQL editor. In the first one, replace `___` with the missing part. The second one starts empty.",
+          "",
+          "- **Run** shows your result. Run as often as you like.",
+          "- **Check** compares your result with a correct query: the same columns in the same order, and the same rows. Column names don't matter.",
+          "- Check also runs both queries on a hidden copy of the tables with other rows. So write a query that answers the question, not one that copies the rows you see.",
+          "",
+          "The first run takes a few seconds while PostgreSQL starts in your browser.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Show the name and city of every employee." },
+        tables: ["employees"],
+        starter: "SELECT name, ___\nFROM employees;",
+        solution: "SELECT name, city\nFROM employees;",
+        hint: { en: "List the columns you want after SELECT, separated by commas." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Show every employee's department, name and salary, in that column order." },
+        tables: ["employees"],
+        solution: "SELECT department, name, salary\nFROM employees;",
+        hint: { en: "Columns come back in the order you list them after SELECT." },
+      },
+    },
   ],
 };
 

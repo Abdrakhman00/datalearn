@@ -150,6 +150,37 @@ const aggregates: Lesson = {
         ].join("\n"),
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one uses the table **staff**: the same company, with gaps in `city` and `bonus`.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. The lowest and the highest salary in the company. Columns: lowest, highest." },
+        tables: ["employees"],
+        starter: "SELECT ___(salary) AS lowest, MAX(salary) AS highest\nFROM employees;",
+        solution: "SELECT MIN(salary) AS lowest, MAX(salary) AS highest\nFROM employees;",
+        hint: { en: "Which function returns the smallest value?" },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. From staff: the number of people, the number of people with a bonus, and the average bonus. Columns: people, with_bonus, avg_bonus." },
+        tables: ["staff"],
+        solution: "SELECT COUNT(*) AS people, COUNT(bonus) AS with_bonus, AVG(bonus) AS avg_bonus\nFROM staff;",
+        hint: { en: "COUNT(*) counts rows. COUNT(column) counts only the values that are not NULL." },
+      },
+    },
   ],
 };
 

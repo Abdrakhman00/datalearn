@@ -93,6 +93,37 @@ const whereFilter: Lesson = {
         en: "Column names are written as-is, text values go in single quotes, and SQL uses a single = for equality.",
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Name and salary of employees who earn more than 5000." },
+        tables: ["employees"],
+        starter: "SELECT name, salary\nFROM employees\nWHERE salary ___ 5000;",
+        solution: "SELECT name, salary\nFROM employees\nWHERE salary > 5000;",
+        hint: { en: "Pick the comparison operator that means “more than”." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Engineers who don't work in London: name and city." },
+        tables: ["employees"],
+        solution: "SELECT name, city\nFROM employees\nWHERE department = 'Engineering' AND city <> 'London';",
+        hint: { en: "Both conditions must be true, so join them with AND. “Not equal” is <>." },
+      },
+    },
   ],
 };
 

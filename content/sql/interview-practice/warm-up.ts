@@ -15,7 +15,7 @@ const warmUp: Lesson = {
         en: [
           "## Now you write the SQL",
           "",
-          "Until now you predicted what a query does. In an interview you write it yourself — so from here on, every task has an editor.",
+          "So far you mostly predicted what a query does, and wrote short queries at the end of lessons. In an interview you write every query yourself — so from here on, every task has an editor.",
           "",
           "It runs a **real PostgreSQL**, right in your browser. The first time you run a query it takes a few seconds to start; after that queries are instant. Nothing you type can break the data: every query is undone after it runs.",
           "",
@@ -26,6 +26,7 @@ const warmUp: Lesson = {
           "- The same columns, in the order the task lists them. Column names don't matter.",
           "- The same rows. Row order only matters when the task asks for an order.",
           "- Numbers only need to match to 2 decimal places.",
+          "- Both queries also run on a hidden copy of the tables with other rows, so hard-coded answers don't pass.",
           "",
           "Use **Run** as often as you like to look at intermediate results — that's what people do in real interviews too.",
         ].join("\n"),

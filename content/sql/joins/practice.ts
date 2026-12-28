@@ -86,6 +86,38 @@ const joinsPractice: Lesson = {
       type: "text",
       body: {
         en: [
+          "## Now write the JOINs yourself",
+          "",
+          "Two tasks in the editor. In the editor, `orders` also has an `amount` column. Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Orders whose user doesn't exist: order id and product." },
+        tables: ["users", "orders"],
+        starter: "SELECT o.id, o.product\nFROM orders o\nLEFT JOIN users u ON u.id = o.user_id\nWHERE ___;",
+        solution: "SELECT o.id, o.product\nFROM orders o\nLEFT JOIN users u ON u.id = o.user_id\nWHERE u.id IS NULL;",
+        hint: { en: "After the LEFT JOIN, an order without a user has NULL in every users column." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. The 2 biggest orders that belong to a real user: name, product and amount, biggest first." },
+        tables: ["users", "orders"],
+        solution: "SELECT u.name, o.product, o.amount\nFROM orders o\nINNER JOIN users u ON u.id = o.user_id\nORDER BY o.amount DESC\nLIMIT 2;",
+        ordered: true,
+        hint: { en: "Join first, so orders without a user drop out. Then sort and cut." },
+      },
+    },
+    {
+      type: "text",
+      body: {
+        en: [
           "## Module complete",
           "",
           "You can now pick the right JOIN on purpose, find rows without a match, and spot duplicated rows and NULL keys before they break a report.",

@@ -156,6 +156,37 @@ const having: Lesson = {
         en: "A condition on a single row's value goes in WHERE. A condition on an aggregate goes in HAVING. Filtering rows in WHERE also means fewer rows to group, so it's faster.",
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Departments with at least 3 employees. Columns: department, employees." },
+        tables: ["employees"],
+        starter: "SELECT department, COUNT(*) AS employees\nFROM employees\nGROUP BY department\n___ COUNT(*) >= 3;",
+        solution: "SELECT department, COUNT(*) AS employees\nFROM employees\nGROUP BY department\nHAVING COUNT(*) >= 3;",
+        hint: { en: "The condition is about a group, so it comes after GROUP BY." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Count only employees who earn more than 4500. Which departments have at least 2 of them? Columns: department, employees." },
+        tables: ["employees"],
+        solution: "SELECT department, COUNT(*) AS employees\nFROM employees\nWHERE salary > 4500\nGROUP BY department\nHAVING COUNT(*) >= 2;",
+        hint: { en: "One condition is about a single row, the other about a group." },
+      },
+    },
   ],
 };
 

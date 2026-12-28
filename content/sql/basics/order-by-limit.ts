@@ -106,6 +106,38 @@ const orderByLimit: Lesson = {
       correctIndex: 1,
       explanation: { en: "ASC (ascending, smallest first) is the default. Write DESC when you want the largest first." },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. The 3 lowest salaries: name and salary, lowest first." },
+        tables: ["employees"],
+        starter: "SELECT name, salary\nFROM employees\nORDER BY salary ___\nLIMIT 3;",
+        solution: "SELECT name, salary\nFROM employees\nORDER BY salary ASC\nLIMIT 3;",
+        ordered: true,
+        hint: { en: "Smallest first is ascending order." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. The highest-paid employee in Sales: name and salary." },
+        tables: ["employees"],
+        solution: "SELECT name, salary\nFROM employees\nWHERE department = 'Sales'\nORDER BY salary DESC\nLIMIT 1;",
+        hint: { en: "Keep only Sales with WHERE, sort from highest to lowest, then keep 1 row." },
+      },
+    },
   ],
 };
 

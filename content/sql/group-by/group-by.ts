@@ -167,6 +167,38 @@ const groupBy: Lesson = {
         ].join("\n"),
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. The number of employees in each city. Columns: city, employees." },
+        tables: ["employees"],
+        starter: "SELECT city, COUNT(*) AS employees\nFROM employees\nGROUP BY ___;",
+        solution: "SELECT city, COUNT(*) AS employees\nFROM employees\nGROUP BY city;",
+        hint: { en: "You want one row per city." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. The average salary of each department, highest average first. Columns: department, avg_salary." },
+        tables: ["employees"],
+        solution: "SELECT department, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department\nORDER BY AVG(salary) DESC;",
+        ordered: true,
+        hint: { en: "One row per department, then sort the groups by their average." },
+      },
+    },
   ],
 };
 

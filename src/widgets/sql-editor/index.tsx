@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { CircleCheck, Database } from "lucide-react";
+import { useEffect, useId, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { getLocalized, t } from "@/lib/i18n";
+import { saveSolvedSql, useSolvedSql } from "@/lib/progress";
 import type { Locale, LocalizedText } from "@/types/content";
-import { SEED_TABLES, type SeedTableName } from "@/widgets/sql-editor/data";
-import { getDb, runSql, type RunOutcome } from "@/widgets/sql-editor/db";
-import { compareResults, formatCell, rowText, type Comparison, type QueryResult } from "@/widgets/sql-editor/logic";
+import { SEED_TABLES, VISIBLE_TEXT_VALUES, type SeedTableName } from "@/widgets/sql-editor/data";
+import { getDb, getDbStatus, preloadDb, runSql, subscribeDbStatus, type DbStatus, type RunOutcome } from "@/widgets/sql-editor/db";
+import { checkQuery, formatCell, rowText, taskKey, type CheckVerdict, type Hint, type QueryResult } from "@/widgets/sql-editor/logic";
 
 export interface SqlEditorProps {
   locale: Locale;
@@ -64,10 +66,18 @@ export default function SqlEditor({ variant = "full", ...props }: SqlEditorProps
   return variant === "preview" ? <EditorPreview {...props} /> : <EditorFull {...props} />;
 }
 
-function TaskHeader({ task, locale }: { task?: LocalizedText; locale: Locale }) {
+function TaskHeader({ task, locale, solved = false }: { task?: LocalizedText; locale: Locale; solved?: boolean }) {
   return (
     <div>
-      <p className="text-xs font-semibold tracking-wider text-accent uppercase">{t(locale, "sqlx.kind")}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold tracking-wider text-accent uppercase">{t(locale, "sqlx.kind")}</p>
+        {solved && (
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-fg">
+            <CircleCheck aria-hidden className="size-3.5 text-accent" />
+            {t(locale, "sqlx.solved")}
+          </p>
+        )}
+      </div>
       {task && <p className="mt-2 text-lg font-medium text-fg">{getLocalized(task, locale)}</p>}
     </div>
   );
@@ -179,56 +189,96 @@ function ResultTable({ result, locale }: { result: QueryResult; locale: Locale }
   );
 }
 
-function mismatchText(c: Comparison, locale: Locale): string {
-  const m = c.mismatch;
-  if (!m) return "";
-  if (m.kind === "columns") return t(locale, "sqlx.m.columns", { expected: m.expected, got: m.got });
-  if (m.kind === "rowCount") return t(locale, "sqlx.m.rowCount", { expected: m.expected, got: m.got });
-  if (m.kind === "order") return t(locale, "sqlx.m.order");
-  if (m.kind === "columnOrder") return t(locale, "sqlx.m.columnOrder");
-  const parts: string[] = [];
-  if (m.missing.length) parts.push(t(locale, "sqlx.m.missing", { row: rowText(m.missing[0]) }));
-  if (m.extra.length) parts.push(t(locale, "sqlx.m.extra", { row: rowText(m.extra[0]) }));
-  return parts.join(" ");
+// ---------------------------------------------------------------- feedback
+
+function hintText(hint: Hint, locale: Locale): string {
+  if (hint.kind === "gap") return t(locale, "sqlx.h.gap");
+  if (hint.kind === "case") return t(locale, "sqlx.h.case", { wrote: hint.wrote, actual: hint.actual });
+  if (hint.kind === "nullCompare") return t(locale, hint.negated ? "sqlx.h.notNull" : "sqlx.h.isNull");
+  return t(locale, "sqlx.h.duplicates");
+}
+
+/** Up to two lines: the row count, then one specific reason. */
+function feedbackLines(v: CheckVerdict, locale: Locale): string[] {
+  if (v.kind === "correct") return [t(locale, "sqlx.v.correct")];
+  if (v.kind === "hidden") return [t(locale, "sqlx.v.hidden")];
+  if (v.kind === "noResult") return [t(locale, "sqlx.v.noResult")];
+  if (v.kind === "error") return [t(locale, "sqlx.v.error"), ...(v.hint ? [hintText(v.hint, locale)] : [])];
+
+  const count =
+    v.expectedRows === v.gotRows
+      ? t(locale, v.gotRows === 1 ? "sqlx.m.sameCount.one" : "sqlx.m.sameCount", { count: v.gotRows })
+      : t(locale, "sqlx.m.rowCount", { expected: v.expectedRows, got: v.gotRows });
+  const m = v.mismatch;
+  let detail = "";
+  if (m.kind === "columns") detail = t(locale, "sqlx.m.columns", { expected: m.expected, got: m.got });
+  else if (v.hint) detail = hintText(v.hint, locale);
+  else if (m.kind === "order") detail = t(locale, "sqlx.m.order");
+  else if (m.kind === "columnOrder") detail = t(locale, "sqlx.m.columnOrder");
+  else if (m.kind === "rows") {
+    const parts: string[] = [];
+    if (m.missing.length) parts.push(t(locale, "sqlx.m.missing", { row: rowText(m.missing[0]) }));
+    if (m.extra.length) parts.push(t(locale, "sqlx.m.extra", { row: rowText(m.extra[0]) }));
+    detail = parts.join(" ");
+  }
+  return detail ? [count, detail] : [count];
+}
+
+/** Loading / failure of the shared database, with a retry. */
+function DbState({ status, locale }: { status: DbStatus; locale: Locale }) {
+  if (status === "loading") {
+    return (
+      <p className="flex items-start gap-2 text-sm text-fg-muted">
+        <Database aria-hidden className="mt-0.5 size-4 shrink-0" />
+        {t(locale, "sqlx.loading")}
+      </p>
+    );
+  }
+  if (status !== "error") return null;
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-2 p-4">
+      <p className="text-sm text-fg">
+        <span aria-hidden>✗ </span>
+        {t(locale, "sqlx.loadError")}
+      </p>
+      <button type="button" onClick={() => void getDb().catch(() => {})} className={buttonSecondary}>
+        {t(locale, "sqlx.retry")}
+      </button>
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------- full
 
-type Status = "idle" | "loading" | "running";
-
-type Verdict = { kind: "checked"; comparison: Comparison } | { kind: "noResult" } | { kind: "error" };
+const SERVER_STATUS = (): DbStatus => "idle";
 
 function EditorFull({ locale, task, tables = [], solution, starter = "", ordered = false, hint, explanation }: Omit<SqlEditorProps, "variant">) {
   const editorId = useId();
-  const [sql, setSql] = useState(starter);
-  const [status, setStatus] = useState<Status>("idle");
-  const [ready, setReady] = useState(false);
+  const key = taskKey(task?.en ?? "", solution);
+  const saved = useSolvedSql(key);
+  const [draft, setDraft] = useState<string | null>(null);
+  // Before any edit: the query that solved the task last time, else the starter.
+  const sql = draft ?? saved ?? starter;
+  const dbStatus = useSyncExternalStore(subscribeDbStatus, getDbStatus, SERVER_STATUS);
+  const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<RunOutcome | null>(null);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [loadError, setLoadError] = useState(false);
+  const [verdict, setVerdict] = useState<CheckVerdict | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [solutionOpen, setSolutionOpen] = useState(false);
 
-  function warmUp() {
-    getDb().then(
-      () => setReady(true),
-      () => {},
-    );
-  }
+  // Start downloading PostgreSQL once the page is idle, so the first Run is fast.
+  useEffect(() => preloadDb(), []);
 
+  /** Runs work against the database; null if the database couldn't start (DbState shows it). */
   async function withDb<T>(work: () => Promise<T>): Promise<T | null> {
-    setLoadError(false);
-    setStatus(ready ? "running" : "loading");
+    setBusy(true);
     try {
       await getDb();
-      setReady(true);
-      setStatus("running");
       return await work();
     } catch {
-      setLoadError(true);
       return null;
     } finally {
-      setStatus("idle");
+      setBusy(false);
     }
   }
 
@@ -243,16 +293,13 @@ function EditorFull({ locale, task, tables = [], solution, starter = "", ordered
 
   async function check() {
     if (!sql.trim()) return;
-    const both = await withDb(async () => ({ mine: await runSql(sql), expected: await runSql(solution) }));
-    if (!both) return;
-    const { mine, expected } = both;
-    setOutcome(mine);
-    let v: Verdict;
-    if (!mine.ok) v = { kind: "error" };
-    else if (!mine.result || !expected.ok || !expected.result) v = { kind: "noResult" };
-    else v = { kind: "checked", comparison: compareResults(expected.result, mine.result, ordered) };
-    setVerdict(v);
-    trackEvent("practice_checked", { kind: "sql", correct: v.kind === "checked" && v.comparison.correct });
+    const checked = await withDb(() => checkQuery(runSql, sql, { solution, ordered, textValues: VISIBLE_TEXT_VALUES }));
+    if (!checked) return;
+    setOutcome(checked.outcome);
+    setVerdict(checked.verdict);
+    const correct = checked.verdict.kind === "correct";
+    if (correct) saveSolvedSql(key, sql);
+    trackEvent("practice_checked", { kind: "sql", correct, hidden: checked.verdict.kind === "hidden" });
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -262,12 +309,11 @@ function EditorFull({ locale, task, tables = [], solution, starter = "", ordered
     }
   }
 
-  const busy = status !== "idle";
-  const correct = verdict?.kind === "checked" && verdict.comparison.correct;
+  const correct = verdict?.kind === "correct";
 
   return (
     <section aria-label={t(locale, "sqlx.kind")} className="space-y-4 rounded-2xl border border-line p-4 sm:p-6">
-      <TaskHeader task={task} locale={locale} />
+      <TaskHeader task={task} locale={locale} solved={saved !== null} />
       {tables.length > 0 && <Schema tables={tables} locale={locale} />}
 
       <div className="space-y-2">
@@ -277,8 +323,8 @@ function EditorFull({ locale, task, tables = [], solution, starter = "", ordered
         <textarea
           id={editorId}
           value={sql}
-          onChange={(e) => setSql(e.target.value)}
-          onFocus={warmUp}
+          onChange={(e) => setDraft(e.target.value)}
+          onFocus={() => void getDb().catch(() => {})}
           onKeyDown={onKeyDown}
           rows={Math.max(5, sql.split("\n").length + 1)}
           spellCheck={false}
@@ -311,13 +357,7 @@ function EditorFull({ locale, task, tables = [], solution, starter = "", ordered
       {hintOpen && hint && <p className="rounded-xl border border-dashed border-line-strong p-4 text-sm leading-6 text-fg">{getLocalized(hint, locale)}</p>}
 
       <div aria-live="polite" className="space-y-3">
-        {status === "loading" && <p className="text-sm text-fg-muted">{t(locale, "sqlx.loading")}</p>}
-        {loadError && (
-          <p role="alert" className="rounded-xl bg-surface-2 p-4 text-sm text-fg">
-            <span aria-hidden>✗ </span>
-            {t(locale, "sqlx.loadError")}
-          </p>
-        )}
+        <DbState status={dbStatus} locale={locale} />
 
         {verdict && (
           <div className={`rounded-xl p-4 ${correct ? "bg-accent-soft ring-1 ring-accent" : "bg-surface-2"}`}>
@@ -325,15 +365,11 @@ function EditorFull({ locale, task, tables = [], solution, starter = "", ordered
               <span aria-hidden>{correct ? "✓ " : "✗ "}</span>
               {t(locale, correct ? "practice.correct" : "practice.notYet")}
             </p>
-            <p className="mt-1 text-sm text-fg-muted">
-              {verdict.kind === "error"
-                ? t(locale, "sqlx.v.error")
-                : verdict.kind === "noResult"
-                  ? t(locale, "sqlx.v.noResult")
-                  : correct
-                    ? t(locale, "sqlx.v.correct")
-                    : mismatchText(verdict.comparison, locale)}
-            </p>
+            {feedbackLines(verdict, locale).map((line, i) => (
+              <p key={i} className="mt-1 text-sm text-fg-muted">
+                {line}
+              </p>
+            ))}
           </div>
         )}
 
@@ -355,7 +391,7 @@ function EditorFull({ locale, task, tables = [], solution, starter = "", ordered
           <p className="text-sm font-semibold text-fg">{t(locale, "sqlx.solution")}</p>
           <SqlText sql={solution} />
           {explanation && <p className="text-sm leading-6 text-fg-muted">{getLocalized(explanation, locale)}</p>}
-          <button type="button" onClick={() => setSql(solution)} className={buttonSecondary}>
+          <button type="button" onClick={() => setDraft(solution)} className={buttonSecondary}>
             {t(locale, "sqlx.useSolution")}
           </button>
         </div>

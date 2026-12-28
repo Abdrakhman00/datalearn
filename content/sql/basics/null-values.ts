@@ -152,6 +152,37 @@ const nullValues: Lesson = {
       correctIndex: 1,
       explanation: { en: "0 is a known number. NULL means the value is missing. IS NULL only matches missing values." },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "These tasks use the table **staff**: the same company, with gaps in `city` and `bonus`. Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Employees whose bonus is missing: just the name." },
+        tables: ["staff"],
+        starter: "SELECT name\nFROM staff\nWHERE bonus ___;",
+        solution: "SELECT name\nFROM staff\nWHERE bonus IS NULL;",
+        hint: { en: "A missing value needs its own test. = doesn't work with NULL." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Everyone who doesn't live in London, including people whose city is unknown. Columns: name, city." },
+        tables: ["staff"],
+        solution: "SELECT name, city\nFROM staff\nWHERE city <> 'London' OR city IS NULL;",
+        hint: { en: "city <> 'London' is unknown when city is NULL, so those rows drop out. Add them back with OR." },
+      },
+    },
   ],
 };
 

@@ -128,6 +128,37 @@ const leftJoin: Lesson = {
         en: "Only Alice's Laptop row survives WHERE. With the condition moved into ON you get 4 rows: Alice with her Laptop, and Bob, Carol and Dana with NULL.",
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Every user with their products, users without orders too. Columns: name, product." },
+        tables: ["users", "orders"],
+        starter: "SELECT u.name, o.product\nFROM users u\n___ JOIN orders o ON u.id = o.user_id;",
+        solution: "SELECT u.name, o.product\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id;",
+        hint: { en: "Which JOIN keeps every row of the table after FROM?" },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Every user, with only their orders above 100. A user without such an order still appears once, with NULL. Columns: name, product." },
+        tables: ["users", "orders"],
+        solution: "SELECT u.name, o.product\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id AND o.amount > 100;",
+        hint: { en: "A condition in WHERE would remove the users without such an order. Where else can it go?" },
+      },
+    },
   ],
 };
 

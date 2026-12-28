@@ -108,6 +108,37 @@ const rightFullJoin: Lesson = {
         en: "4 matched rows, plus Dana (no orders), plus order #105 (no user): 6 rows.",
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Every order with its customer's name, also orders whose user doesn't exist. Columns: name, product." },
+        tables: ["users", "orders"],
+        starter: "SELECT u.name, o.product\nFROM users u\n___ JOIN orders o ON u.id = o.user_id;",
+        solution: "SELECT u.name, o.product\nFROM users u\nRIGHT JOIN orders o ON u.id = o.user_id;",
+        hint: { en: "Here orders is the right table. Which JOIN keeps all of its rows?" },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Both data problems in one query: users without orders, and orders without a user. Columns: name, product." },
+        tables: ["users", "orders"],
+        solution: "SELECT u.name, o.product\nFROM users u\nFULL OUTER JOIN orders o ON u.id = o.user_id\nWHERE u.id IS NULL OR o.id IS NULL;",
+        hint: { en: "Keep every row of both tables first. Then keep only the rows where one side found no partner." },
+      },
+    },
   ],
 };
 

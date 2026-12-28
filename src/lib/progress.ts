@@ -191,3 +191,74 @@ function subscribe(listener: () => void): () => void {
 export function useCompletedLessons(): readonly string[] {
   return useSyncExternalStore(subscribe, getCompletedLessons, () => EMPTY);
 }
+
+// ---------------------------------------------------------------- solved SQL tasks
+
+// SQL editor tasks the learner solved, with the query that solved them:
+// { [taskKey]: sql }. Kept in localStorage only (not in the account). If
+// storage is blocked, solved tasks are remembered until the page closes.
+
+const SOLVED_KEY = "datalearn:solved-sql";
+const solvedListeners = new Set<() => void>();
+const solvedInMemory: Record<string, string> = {};
+let solvedRaw: string | null = null;
+let solvedStored: Record<string, string> = {};
+
+function readSolved(): Record<string, string> {
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(SOLVED_KEY);
+  } catch {
+    raw = null;
+  }
+  if (raw === solvedRaw) return solvedStored;
+  solvedRaw = raw;
+  solvedStored = {};
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      for (const [k, v] of Object.entries(parsed)) if (typeof v === "string") solvedStored[k] = v;
+    }
+  } catch {
+    // broken JSON: start over
+  }
+  return solvedStored;
+}
+
+/** The query that solved this task, or null if it isn't solved yet. */
+export function getSolvedSql(taskId: string): string | null {
+  if (typeof window === "undefined") return null;
+  return solvedInMemory[taskId] ?? readSolved()[taskId] ?? null;
+}
+
+export function saveSolvedSql(taskId: string, sql: string): void {
+  if (typeof window === "undefined") return;
+  solvedInMemory[taskId] = sql;
+  try {
+    window.localStorage.setItem(SOLVED_KEY, JSON.stringify({ ...readSolved(), [taskId]: sql }));
+  } catch {
+    // storage full or blocked: kept in memory only
+  }
+  solvedListeners.forEach((l) => l());
+}
+
+function subscribeSolved(listener: () => void): () => void {
+  solvedListeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SOLVED_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    solvedListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** React hook: the saved query of a solved task (null on the server and until solved). */
+export function useSolvedSql(taskId: string): string | null {
+  return useSyncExternalStore(
+    subscribeSolved,
+    () => getSolvedSql(taskId),
+    () => null,
+  );
+}

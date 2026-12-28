@@ -297,6 +297,37 @@ const practice: Lesson = {
       type: "text",
       body: {
         en: [
+          "## Now write it yourself",
+          "",
+          "Two tasks in the editor. Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Rank the students by score, highest first. Tied students share a rank, and no rank number is skipped. Columns: student, score, rnk." },
+        tables: ["scores"],
+        starter: "SELECT student, score,\n       ___() OVER (ORDER BY score DESC) AS rnk\nFROM scores;",
+        solution: "SELECT student, score,\n       DENSE_RANK() OVER (ORDER BY score DESC) AS rnk\nFROM scores;",
+        hint: { en: "Which ranking function leaves no gap after a tie?" },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. The top 2 students of each class. If students tie for 2nd place, include all of them. Columns: class, student, score." },
+        tables: ["scores"],
+        solution: "WITH ranked AS (\n  SELECT class, student, score,\n         RANK() OVER (PARTITION BY class ORDER BY score DESC) AS rnk\n  FROM scores\n)\nSELECT class, student, score\nFROM ranked\nWHERE rnk <= 2;",
+        hint: { en: "Rank inside each class, with a function that gives tied rows the same number. Then filter in a CTE." },
+      },
+    },
+    {
+      type: "text",
+      body: {
+        en: [
           "## Module complete 🎉",
           "",
           "You can now add a computed column to every row without losing any rows:",

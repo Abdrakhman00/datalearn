@@ -126,6 +126,37 @@ const joinBasics: Lesson = {
         en: "An order belongs to the user whose id equals its user_id. ON u.id = o.id would still run, but it compares a user id with an order id — the result would be silently wrong.",
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "In the editor, `orders` also has an `amount` column. Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Who bought what? Columns: name, product." },
+        tables: ["users", "orders"],
+        starter: "SELECT u.name, o.product\nFROM users u\nINNER JOIN orders o ON u.id = ___;",
+        solution: "SELECT u.name, o.product\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id;",
+        hint: { en: "Which column of orders points back to a user?" },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Orders above 100, with the customer's name. Columns: name, product, amount." },
+        tables: ["users", "orders"],
+        solution: "SELECT u.name, o.product, o.amount\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id\nWHERE o.amount > 100;",
+        hint: { en: "JOIN the two tables first, then filter the rows with WHERE." },
+      },
+    },
   ],
 };
 

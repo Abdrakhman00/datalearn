@@ -270,6 +270,37 @@ const practice: Lesson = {
       type: "text",
       body: {
         en: [
+          "## Now write it yourself",
+          "",
+          "Two tasks in the editor, on the course's `employees`, `users` and `orders` tables. Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. Users who have placed at least one order above 100. Column: name." },
+        tables: ["users", "orders"],
+        starter: "SELECT name\nFROM users\nWHERE id IN (SELECT ___ FROM orders WHERE amount > 100);",
+        solution: "SELECT name\nFROM users\nWHERE id IN (SELECT user_id FROM orders WHERE amount > 100);",
+        hint: { en: "The subquery must return user ids." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. The lowest-paid employee of each department. If two people tie, show both. Columns: name, department, salary." },
+        tables: ["employees"],
+        solution: "SELECT e.name, e.department, e.salary\nFROM employees e\nWHERE e.salary = (\n  SELECT MIN(d.salary)\n  FROM employees d\n  WHERE d.department = e.department\n);",
+        hint: { en: "Compare each salary with the lowest salary of the same department: a correlated subquery." },
+      },
+    },
+    {
+      type: "text",
+      body: {
+        en: [
           "## Module complete 🎉",
           "",
           "You can now use the result of one query inside another:",

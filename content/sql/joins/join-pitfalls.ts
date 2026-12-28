@@ -134,6 +134,37 @@ const joinPitfalls: Lesson = {
         ].join("\n"),
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. How many different users have placed an order? Return one number." },
+        tables: ["users", "orders"],
+        starter: "SELECT COUNT(___)\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id;",
+        solution: "SELECT COUNT(DISTINCT u.id)\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id;",
+        hint: { en: "COUNT(*) counts rows, and Alice has two. Count each user once." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. How many users have at least one order above 100? Return one number." },
+        tables: ["users", "orders"],
+        solution: "SELECT COUNT(DISTINCT u.id)\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id\nWHERE o.amount > 100;",
+        hint: { en: "A user with two such orders must still count once." },
+      },
+    },
   ],
 };
 

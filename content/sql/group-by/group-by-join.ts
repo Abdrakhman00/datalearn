@@ -147,6 +147,37 @@ const groupByJoin: Lesson = {
         en: "GROUP BY only looks at the grouping column. Both rows have name = 'Alice', so they land in the same group. GROUP BY users.id, users.name keeps them apart.",
       },
     },
+    {
+      type: "text",
+      body: {
+        en: [
+          "## Write it yourself",
+          "",
+          "Fill the gap `___` in the first query. The second one starts empty.",
+        ].join("\n"),
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "1. How many orders has each user placed? Users without orders show 0. Columns: name, orders." },
+        tables: ["users", "orders"],
+        starter: "SELECT u.name, COUNT(___) AS orders\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nGROUP BY u.id, u.name;",
+        solution: "SELECT u.name, COUNT(o.id) AS orders\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nGROUP BY u.id, u.name;",
+        hint: { en: "COUNT(*) would give Dana 1. Count a column from orders instead." },
+      },
+    },
+    {
+      type: "widget",
+      widgetId: "sql-editor",
+      props: {
+        task: { en: "2. Users who have placed more than one order. Columns: name, orders." },
+        tables: ["users", "orders"],
+        solution: "SELECT u.name, COUNT(o.id) AS orders\nFROM users u\nINNER JOIN orders o ON o.user_id = u.id\nGROUP BY u.id, u.name\nHAVING COUNT(o.id) > 1;",
+        hint: { en: "Join, make one group per user, then filter the groups." },
+      },
+    },
   ],
 };
 
