@@ -10,6 +10,8 @@ import { DATASETS, DEFAULT_QUERY, type DatasetId } from "@/widgets/query-pipelin
 import {
   buildPipelineTrace,
   columnKind,
+  extendTable,
+  targetSql,
   distinctValues,
   formatCell,
   generateSqlLines,
@@ -27,6 +29,7 @@ import {
   type Query,
   type RowState,
   type SqlLine,
+  type Truth,
   type Stage,
   type Table,
 } from "@/widgets/query-pipeline/logic";
@@ -61,6 +64,7 @@ const STAGE_LABEL: Record<Stage, TranslationKey> = {
   from: "qp.stage.from",
   where: "qp.stage.where",
   select: "qp.stage.select",
+  distinct: "qp.stage.distinct",
   order: "qp.stage.order",
   limit: "qp.stage.limit",
   result: "qp.stage.result",
@@ -90,6 +94,8 @@ function PipelineFull({ locale, table, query: initialQuery = DEFAULT_QUERY, cont
 
   const trace = useMemo(() => buildPipelineTrace(table, query), [table, query]);
   const sqlLines = useMemo(() => generateSqlLines(table, query), [table, query]);
+  // Rows with their computed columns, for the working table.
+  const view = useMemo(() => extendTable(table, query), [table, query]);
   const last = trace.frames.length - 1;
   const frame = trace.frames[Math.min(step, last)];
   const queryKey = sqlLines.map((l) => l.text).join(" ");
@@ -118,7 +124,7 @@ function PipelineFull({ locale, table, query: initialQuery = DEFAULT_QUERY, cont
       <div>
         <h4 className="mb-2 text-xs font-medium tracking-wider text-fg-muted uppercase">{t(locale, "qp.sql")}</h4>
         <SqlBlock lines={sqlLines} activeStage={frame.stage} />
-        <RunOrder lines={sqlLines} stage={frame.stage} locale={locale} />
+        <RunOrder lines={sqlLines} stage={frame.stage} distinct={!!query.distinct} locale={locale} />
       </div>
 
       <div className="rounded-xl bg-surface-2 p-4 sm:p-5">
@@ -150,7 +156,7 @@ function PipelineFull({ locale, table, query: initialQuery = DEFAULT_QUERY, cont
         baseIntervalMs={2200}
       />
 
-      <WorkingTable table={table} frame={frame} locale={locale} reserveCutLine={query.limit !== undefined} />
+      <WorkingTable table={view} frame={frame} locale={locale} reserveCutLine={query.limit !== undefined} />
 
       <Legend query={query} locale={locale} />
     </div>
@@ -163,6 +169,7 @@ function PipelineFull({ locale, table, query: initialQuery = DEFAULT_QUERY, cont
 function PipelinePreview({ locale, table, query = DEFAULT_QUERY }: DataProps) {
   const trace = useMemo(() => buildPipelineTrace(table, query), [table, query]);
   const sqlLines = useMemo(() => generateSqlLines(table, query), [table, query]);
+  const view = useMemo(() => extendTable(table, query), [table, query]);
   const { ref, step, paused, handlers } = usePreviewLoop(trace.frames.length);
   const frame = trace.frames[step];
 
@@ -186,7 +193,7 @@ function PipelinePreview({ locale, table, query = DEFAULT_QUERY }: DataProps) {
       <p className="min-h-[6.5rem] rounded-xl bg-surface-2 p-4 text-base leading-7 text-fg sm:min-h-[5rem]">
         {narrationText(frame.narration, locale)}
       </p>
-      <WorkingTable table={table} frame={frame} locale={locale} reserveCutLine={query.limit !== undefined} />
+      <WorkingTable table={view} frame={frame} locale={locale} reserveCutLine={query.limit !== undefined} />
     </div>
   );
 }
@@ -495,20 +502,23 @@ function LimitControl({ table, query, onChange, locale }: ControlProps) {
 
 const NULL_OPTION = "\u0000null";
 
-const KEYWORD_SPLIT = /\b(SELECT|FROM|WHERE|AND|OR|ORDER BY|ASC|DESC|LIMIT|IS NOT NULL|IS NULL)\b/;
+const KEYWORD_SPLIT =
+  /\b(SELECT|DISTINCT|FROM|WHERE|AND|OR|ORDER BY|ASC|DESC|LIMIT|IS NOT NULL|IS NULL|AS|IN|BETWEEN|LIKE|CASE|WHEN|THEN|ELSE|END|ROUND|COALESCE)\b/;
 
-const RUN_ORDER: Exclude<Stage, "result">[] = ["from", "where", "select", "order", "limit"];
+const RUN_ORDER: Exclude<Stage, "result">[] = ["from", "where", "select", "distinct", "order", "limit"];
 const CLAUSE: Record<Exclude<Stage, "result">, string> = {
   from: "FROM",
   where: "WHERE",
   select: "SELECT",
+  distinct: "DISTINCT",
   order: "ORDER BY",
   limit: "LIMIT",
 };
 
 /** The clauses of this query in the order the database runs them. */
-function RunOrder({ lines, stage, locale }: { lines: SqlLine[]; stage: Stage; locale: Locale }) {
-  const present = RUN_ORDER.filter((s) => lines.some((l) => l.stage === s));
+function RunOrder({ lines, stage, distinct, locale }: { lines: SqlLine[]; stage: Stage; distinct: boolean; locale: Locale }) {
+  // DISTINCT sits on the SELECT line but runs as its own step, right after SELECT.
+  const present = RUN_ORDER.filter((s) => lines.some((l) => l.stage === s) || (s === "distinct" && distinct));
   const current = stage === "result" ? present.length : present.indexOf(stage as Exclude<Stage, "result">);
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2">
@@ -547,7 +557,7 @@ export function SqlBlock({ lines, activeStage }: { lines: SqlLine[]; activeStage
     <pre className="overflow-x-auto rounded-xl border border-line bg-code py-3 text-sm leading-7 text-code-fg">
       <code className="block font-mono">
         {lines.map((line) => {
-          const active = line.stage === activeStage;
+          const active = line.stage === activeStage || (activeStage === "distinct" && line.stage === "select");
           const parts: ReactNode[] = line.text.split(KEYWORD_SPLIT).map((part, i) =>
             i % 2 === 1 ? (
               <span key={i} className="font-semibold text-code-keyword">
@@ -575,31 +585,73 @@ export function SqlBlock({ lines, activeStage }: { lines: SqlLine[]; activeStage
 }
 
 /** The current row's WHERE check: "6200 > 5000 ✓". Space is reserved to avoid jumps. */
+function Chip({ result, locale, children }: { result: Truth; locale: Locale; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-sm font-semibold whitespace-nowrap ${
+        result === true ? "bg-matched text-on-status" : result === false ? "bg-skipped text-on-skipped" : "border border-line-strong text-null"
+      }`}
+    >
+      {children}
+      <span aria-hidden>{result === true ? "✓" : result === false ? "✗" : "?"}</span>
+      <span className="sr-only">: {t(locale, result === true ? "qp.word.yes" : result === false ? "qp.word.no" : "qp.check.unknown")}</span>
+    </span>
+  );
+}
+
+const combineLabel = "font-mono text-xs font-semibold text-fg-muted";
+
+/** The current row's WHERE check: "6200 > 5000 ✓". Space is reserved to avoid jumps. */
 function CheckStrip({ frame, locale }: { frame: PipelineFrame; locale: Locale }) {
   const c = frame.check;
+  const part = (i: number) => {
+    const p = c!.parts[i];
+    return (
+      <Chip key={i} result={p.result} locale={locale}>
+        {formatCell(p.left)} {p.op}
+        {!isNullOperator(p.op) && ` ${targetSql(p.op, p.right, p.values)}`}
+      </Chip>
+    );
+  };
+  // Top-level items: single parts, or a group (brackets / AND before OR) shown as one box.
+  const items: number[][] = [];
+  if (c) {
+    const grouped = new Set((c.groups ?? []).flatMap((g) => g.parts));
+    c.parts.forEach((_, i) => {
+      const g = c.groups?.find((x) => x.parts[0] === i);
+      if (g) items.push(g.parts);
+      else if (!grouped.has(i)) items.push([i]);
+    });
+  }
   return (
     <div aria-label={t(locale, "qp.check")} role="group" className="mt-3 flex min-h-[4.5rem] flex-wrap content-start items-center gap-2 sm:min-h-9">
-      {c?.parts.map((p, i) => (
-        <span key={i} className="contents">
-          {i > 0 && <span className="font-mono text-xs font-semibold text-fg-muted">{c.combine}</span>}
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-sm font-semibold whitespace-nowrap ${
-              p.result === true
-                ? "bg-matched text-on-status"
-                : p.result === false
-                  ? "bg-skipped text-on-skipped"
-                  : "border border-line-strong text-null"
-            }`}
-          >
-            {formatCell(p.left)} {p.op}
-            {!isNullOperator(p.op) && ` ${sqlLiteral(p.right)}`}
-            <span aria-hidden>{p.result === true ? "✓" : p.result === false ? "✗" : "?"}</span>
-            <span className="sr-only">
-              : {t(locale, p.result === true ? "qp.word.yes" : p.result === false ? "qp.word.no" : "qp.check.unknown")}
+      {c &&
+        items.map((item, k) => {
+          const g = item.length > 1 ? c.groups?.find((x) => x.parts[0] === item[0]) : undefined;
+          return (
+            <span key={k} className="contents">
+              {k > 0 && <span className={combineLabel}>{c.combine}</span>}
+              {g ? (
+                <span className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-dashed border-line-strong px-2 py-1">
+                  {c.parens && <span aria-hidden className={combineLabel}>(</span>}
+                  {g.parts.map((i, j) => (
+                    <span key={i} className="contents">
+                      {j > 0 && <span className={combineLabel}>{g.combine}</span>}
+                      {part(i)}
+                    </span>
+                  ))}
+                  {c.parens && <span aria-hidden className={combineLabel}>)</span>}
+                  <span className="font-mono text-xs font-semibold text-fg">
+                    = <span aria-hidden>{g.result === true ? "✓" : g.result === false ? "✗" : "?"}</span>
+                    <span className="sr-only">{t(locale, g.result === true ? "qp.word.yes" : g.result === false ? "qp.word.no" : "qp.check.unknown")}</span>
+                  </span>
+                </span>
+              ) : (
+                part(item[0])
+              )}
             </span>
-          </span>
-        </span>
-      ))}
+          );
+        })}
     </div>
   );
 }
@@ -621,7 +673,7 @@ export function WorkingTable({
   reserveCutLine: boolean;
 }) {
   const visible = frame.rows.filter((r) => r.state !== "removed" && r.state !== "cut").length;
-  const activeId = frame.check?.rowId ?? frame.rows.find((r) => r.state === "active")?.id ?? null;
+  const activeId = frame.activeRow ?? frame.check?.rowId ?? frame.rows.find((r) => r.state === "active")?.id ?? null;
   const sortDir = new Map(frame.sortKeys.map((k) => [k.column, k.dir]));
   const colCount = frame.columns.length + 2;
   // Reserve room for every source row (+ the LIMIT line) so the page never jumps.
@@ -708,7 +760,14 @@ export function WorkingTable({
                           r.state === "cut" ? "line-through" : ""
                         }`}
                       >
-                        <CellValue value={row[c] ?? null} />
+                        {frame.pending?.columns.includes(c) && frame.pending.rowIds.includes(r.id) ? (
+                          <span className="text-fg-muted">
+                            <span aria-hidden>…</span>
+                            <span className="sr-only">{t(locale, "qp.notComputed")}</span>
+                          </span>
+                        ) : (
+                          <CellValue value={row[c] ?? null} />
+                        )}
                       </td>
                     ))}
                     <td className="px-2 text-right">
@@ -762,7 +821,7 @@ function RowWithCut({
 
 function Legend({ query, locale }: { query: Query; locale: Locale }) {
   const item = "flex items-center gap-2";
-  const hasWhere = !!query.where?.conditions.length;
+  const hasWhere = !!query.where?.conditions.length || !!query.distinct;
   const marks: RowState[] = [...(hasWhere ? (["kept", "removed"] as const) : []), ...(query.limit !== undefined ? (["cut"] as const) : [])];
   return (
     <ul aria-label={t(locale, "qp.legend")} className="grid gap-2 text-xs text-fg-muted sm:flex sm:flex-wrap sm:gap-x-5">

@@ -16,7 +16,7 @@ const queryOrder: Lesson = {
           "",
           "1. **FROM** — take the table",
           "2. **WHERE** — filter the rows",
-          "3. **SELECT** — pick the columns",
+          "3. **SELECT** — pick and calculate the columns (then **DISTINCT**, if you wrote it, removes repeated rows)",
           "4. **ORDER BY** — sort what's left",
           "5. **LIMIT** — keep the first rows",
           "",
@@ -52,7 +52,7 @@ const queryOrder: Lesson = {
           "",
           "### 1. WHERE can't use a name you create in SELECT",
           "",
-          "`AS` gives a column a new name (an *alias*). But WHERE runs **before** SELECT, so the alias doesn't exist yet:",
+          "You know `AS` from the calculations lesson: it gives a column a name, an *alias*. But WHERE runs **before** SELECT, so the alias doesn't exist yet:",
           "",
           "```sql",
           "SELECT name, salary * 12 AS yearly",
@@ -88,7 +88,10 @@ const queryOrder: Lesson = {
       props: {
         query: {
           select: ["name", "salary"],
-          orderBy: [{ column: "department", dir: "ASC" }],
+          orderBy: [
+            { column: "department", dir: "ASC" },
+            { column: "salary", dir: "DESC" },
+          ],
           limit: 4,
         },
         controls: ["columns", "where", "order", "limit"],
