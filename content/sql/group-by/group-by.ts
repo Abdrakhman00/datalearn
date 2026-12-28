@@ -58,7 +58,7 @@ const groupBy: Lesson = {
           "## Try it yourself",
           "",
           "1. Change **GROUP BY** to `city`. How many groups now, and how big is each?",
-          "2. Change **Aggregate 2** to `MAX(salary)`. Who is the top earner in each group?",
+          "2. Change **Aggregate 2** to `MAX(salary)`. What is the highest salary in each group?",
           "3. Pick **(no GROUP BY)**. You are back to one group — and one row — like in the last lesson.",
         ].join("\n"),
       },

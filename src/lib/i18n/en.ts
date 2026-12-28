@@ -264,6 +264,8 @@ const en = {
   "join.granularity.row": "Row by row",
   "join.granularity.comparison": "Every comparison",
   "join.skipToResult": "Skip to result →",
+  "join.selectLater": "While JOIN works, each row shows every column. At the end, SELECT {columns} keeps only those columns.",
+  "join.selectApplied": "Final result: SELECT {columns} keeps only these columns.",
   "join.result": "Result",
   "join.resultEmpty": "No rows yet.",
   "join.rowsCount": "{count} rows",

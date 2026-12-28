@@ -33,7 +33,16 @@ const leftJoin: Lesson = {
     {
       type: "widget",
       widgetId: "join-visualizer",
-      props: { types: ["left", "inner"], initialType: "left" },
+      props: {
+        types: ["left", "inner"],
+        initialType: "left",
+        // Same query as the lesson: SELECT u.name, o.product … ON u.id = o.user_id.
+        aliases: { left: "u", right: "o" },
+        select: [
+          { side: "left", column: "name" },
+          { side: "right", column: "product" },
+        ],
+      },
     },
     {
       type: "quiz",

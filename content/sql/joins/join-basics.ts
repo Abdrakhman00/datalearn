@@ -25,6 +25,8 @@ const joinBasics: Lesson = {
           "```",
           "",
           "`users.id` is the **primary key**: it identifies each user. `orders.user_id` is a **foreign key**: it stores which user an order belongs to. To answer *who bought what?* you need both tables at once — that is what a **JOIN** does.",
+          "",
+          "Look at order #105: it points to user 7, who does not exist. In a real database, a **foreign key constraint** would normally block this row. Our practice table has no constraint, so you can see what a JOIN does with bad data.",
         ].join("\n"),
       },
     },
@@ -54,14 +56,22 @@ const joinBasics: Lesson = {
         en: [
           "## Watch INNER JOIN work",
           "",
-          "Press **Play**. JOIN takes each user and looks for orders with the same id. Read the explanation at every step — and keep an eye on Dana and on order #105.",
+          "Press **Play**. JOIN takes each user and looks for orders whose user_id equals this user's id. Read the explanation at every step — and keep an eye on Dana and on order #105.",
         ].join("\n"),
       },
     },
     {
       type: "widget",
       widgetId: "join-visualizer",
-      props: { types: ["inner"] },
+      props: {
+        types: ["inner"],
+        // Same query as the lesson: SELECT u.name, o.product … ON u.id = o.user_id.
+        aliases: { left: "u", right: "o" },
+        select: [
+          { side: "left", column: "name" },
+          { side: "right", column: "product" },
+        ],
+      },
     },
     {
       type: "text",

@@ -83,7 +83,8 @@ function parseBlocks(src: string): Block[] {
 }
 
 // Inline: `code` first (its content is literal), then **bold**, then *italic*.
-const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g;
+// Bold may contain a single * (as in **COUNT(*) counts rows**), just not **.
+const INLINE = /(`[^`]+`|\*\*(?:[^*]|\*(?!\*))+?\*\*|\*[^*\s][^*]*\*)/g;
 
 function renderInline(text: string): ReactNode[] {
   return text.split(INLINE).map((part, i) => {

@@ -117,12 +117,57 @@ function makeCells(left: Table, right: Table, li: number | null, ri: number | nu
   return [...l, ...r];
 }
 
-/** Qualified result column names, e.g. ["users.id", "users.name", "orders.id", ...]. */
-export function resultColumns(left: Table, right: Table): string[] {
+/** Short names for the two tables in SQL, e.g. { left: "u", right: "o" }. */
+export interface Aliases {
+  left: string;
+  right: string;
+}
+
+/** One column in SELECT, e.g. { side: "left", column: "name" } → u.name. */
+export interface SelectColumn {
+  side: Side;
+  column: string;
+}
+
+/**
+ * Qualified result column names, e.g. ["users.id", "users.name", "orders.id", ...],
+ * or with aliases ["u.id", "u.name", "o.id", ...].
+ */
+export function resultColumns(left: Table, right: Table, aliases?: Aliases): string[] {
   return [
-    ...left.columns.map((c) => `${left.name}.${c}`),
-    ...right.columns.map((c) => `${right.name}.${c}`),
+    ...left.columns.map((c) => `${aliases?.left ?? left.name}.${c}`),
+    ...right.columns.map((c) => `${aliases?.right ?? right.name}.${c}`),
   ];
+}
+
+/** Positions of the SELECT columns inside a joined row's cells. */
+export function selectIndexes(left: Table, right: Table, select: SelectColumn[]): number[] {
+  return select.map((s) =>
+    s.side === "left" ? left.columns.indexOf(s.column) : left.columns.length + right.columns.indexOf(s.column),
+  );
+}
+
+/** "u.name, o.product" */
+export function selectList(left: Table, right: Table, select: SelectColumn[], aliases?: Aliases): string {
+  return select.map((s) => `${s.side === "left" ? (aliases?.left ?? left.name) : (aliases?.right ?? right.name)}.${s.column}`).join(", ");
+}
+
+/**
+ * The query's final result: the joined rows, keeping only the SELECT columns.
+ * Without `select` (SELECT *), every column.
+ */
+export function computeSelectResult(
+  left: Table,
+  right: Table,
+  leftKey: string,
+  rightKey: string,
+  type: JoinType,
+  select?: SelectColumn[],
+): Cell[][] {
+  const rows = computeJoinResult(left, right, leftKey, rightKey, type);
+  if (!select?.length) return rows.map((r) => r.cells);
+  const idx = selectIndexes(left, right, select);
+  return rows.map((r) => idx.map((i) => r.cells[i] ?? null));
 }
 
 export function narrationText(parts: NarrationPart[], locale: Locale): string {
@@ -384,15 +429,26 @@ export interface SqlNames {
   right?: string;
   leftKey?: string;
   rightKey?: string;
+  /** With aliases, the SQL reads like the lessons: FROM users u … ON u.id = o.user_id. */
+  aliases?: Aliases;
+  /** Already formatted SELECT list ("u.name, o.product"); default "*". */
+  select?: string;
 }
 
 /** SQL for the selected JOIN. Defaults match the widget's default tables. */
 export function generateSql(
   type: JoinType,
-  { left = "users", right = "orders", leftKey = "id", rightKey = "user_id" }: SqlNames = {},
+  { left = "users", right = "orders", leftKey = "id", rightKey = "user_id", aliases, select = "*" }: SqlNames = {},
 ): string {
+  if (aliases) {
+    return [
+      `SELECT ${select}`,
+      `FROM ${left} ${aliases.left}`,
+      `${JOIN_LABELS[type]} ${right} ${aliases.right} ON ${aliases.left}.${leftKey} = ${aliases.right}.${rightKey};`,
+    ].join("\n");
+  }
   return [
-    "SELECT *",
+    `SELECT ${select}`,
     `FROM ${left}`,
     `${JOIN_LABELS[type]} ${right}`,
     `  ON ${left}.${leftKey} = ${right}.${rightKey};`,

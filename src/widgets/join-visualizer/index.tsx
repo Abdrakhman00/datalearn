@@ -15,11 +15,15 @@ import {
   JOIN_TYPES,
   narrationText,
   resultColumns,
+  selectIndexes,
+  selectList,
   SQL_KEYWORDS,
+  type Aliases,
   type Cell,
   type Granularity,
   type JoinFrame,
   type JoinType,
+  type SelectColumn,
   type Side,
   type SourceRowStatus,
   type Table,
@@ -44,6 +48,13 @@ export interface JoinVisualizerProps {
   types?: readonly JoinType[];
   /** JOIN type selected at the start (default: the first of `types`). */
   initialType?: JoinType;
+  /** Table aliases used in the SQL and column headers, e.g. { left: "u", right: "o" }. */
+  aliases?: Aliases;
+  /**
+   * Columns in SELECT (default: SELECT *). Steps show the full joined rows;
+   * the final result keeps only these columns, like the real query.
+   */
+  select?: SelectColumn[];
 }
 
 const GRANULARITIES: { value: Granularity; label: TranslationKey; intervalMs: number }[] = [
@@ -92,6 +103,8 @@ function JoinFull({
   rightKey = DEFAULT_RIGHT_KEY,
   types = JOIN_TYPES,
   initialType,
+  aliases,
+  select,
 }: DataProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [type, setType] = useState<JoinType>(initialType ?? types[0] ?? "inner");
@@ -105,7 +118,12 @@ function JoinFull({
   );
   const last = trace.frames.length - 1;
   const frame = trace.frames[Math.min(step, last)];
-  const columns = useMemo(() => resultColumns(left, right), [left, right]);
+  const columns = useMemo(() => resultColumns(left, right, aliases), [left, right, aliases]);
+  const selected = useMemo(
+    () => (select?.length ? { list: selectList(left, right, select, aliases), idx: selectIndexes(left, right, select), names: select.map((s) => s.column) } : null),
+    [left, right, select, aliases],
+  );
+  const isFinal = frame.phase === "summary";
 
   // Fire once per run when the user reaches the final step.
   useEffect(() => {
@@ -207,7 +225,13 @@ function JoinFull({
       />
 
       {/* 5. Result, built up live */}
-      <ResultTable frame={frame} columns={columns} locale={locale} />
+      <ResultTable
+        frame={frame}
+        columns={selected && isFinal ? selected.names : columns}
+        project={selected && isFinal ? selected.idx : undefined}
+        note={selected ? t(locale, isFinal ? "join.selectApplied" : "join.selectLater", { columns: selected.list }) : undefined}
+        locale={locale}
+      />
 
       {/* 9. Legend */}
       <Legend locale={locale} />
@@ -216,7 +240,7 @@ function JoinFull({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-fg-muted">{t(locale, "join.sql")}</h4>
-          <SqlBlock sql={generateSql(type, { left: left.name, right: right.name, leftKey, rightKey })} />
+          <SqlBlock sql={generateSql(type, { left: left.name, right: right.name, leftKey, rightKey, aliases, select: selected?.list })} />
         </div>
         <Venn
           type={type}
@@ -309,12 +333,18 @@ function ResultTable({
   columns,
   locale,
   minRows = 0,
+  project,
+  note,
 }: {
   frame: JoinFrame;
   columns: string[];
   locale: Locale;
   /** Keep space for this many rows (2.5rem each) to avoid layout shift. */
   minRows?: number;
+  /** Show only these cell positions (the SELECT columns). */
+  project?: number[];
+  /** One line under the heading, e.g. what SELECT keeps. */
+  note?: string;
 }) {
   return (
     <div>
@@ -324,6 +354,7 @@ function ResultTable({
           {t(locale, "join.rowsCount", { count: frame.resultRows.length })}
         </span>
       </h4>
+      {note && <p className="mb-2 text-xs text-fg-muted">{note}</p>}
       <div
         className="overflow-x-auto rounded-lg border border-line"
         style={minRows ? { minHeight: `calc(2.25rem + ${minRows} * 2.5rem)` } : undefined}
@@ -351,7 +382,7 @@ function ResultTable({
                 key={`${row.leftRowId ?? "null"}-${row.rightRowId ?? "null"}`}
                 className={`border-t border-line ${row.isNew ? "motion-safe:animate-row-new" : ""}`}
               >
-                {row.cells.map((cell, ci) => (
+                {(project ? project.map((i) => row.cells[i] ?? null) : row.cells).map((cell, ci) => (
                   <td key={ci} className="whitespace-nowrap px-2 py-2 sm:px-3">
                     <CellValue value={cell} />
                   </td>
