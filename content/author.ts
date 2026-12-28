@@ -1,22 +1,14 @@
 import type { Author } from "@/types/content";
 
-// TODO(author): replace these placeholders with the real name, photo
-// (put the file in /public and set `photo: "/author.jpg"`), story and links.
-export const author: Author = {
-  name: { en: "Author name" },
-  role: { en: "SQL instructor" },
-  photo: null,
-  story: [
-    {
-      en: "I teach SQL to beginners every week. The same moment keeps coming up: JOINs click only once people see which rows match and why.",
-    },
-    {
-      en: "So I turned the diagrams I draw on the whiteboard into lessons you can step through yourself — at your own pace, as many times as you need.",
-    },
-  ],
-  links: [
-    { label: "LinkedIn", href: null },
-    { label: "Telegram", href: null },
-    { label: "YouTube", href: null },
-  ],
-};
+// The "About the author" block is hidden while this is null. To show it, set
+// the real name, role, story and links (only links that exist). For a photo,
+// put the file in /public and set `photo: "/author.jpg"`. Example:
+//
+// export const author: Author | null = {
+//   name: { en: "Your name" },
+//   role: { en: "SQL instructor" },
+//   photo: null,
+//   story: [{ en: "A sentence or two about you." }],
+//   links: [{ label: "LinkedIn", href: "https://www.linkedin.com/in/…" }],
+// };
+export const author: Author | null = null;

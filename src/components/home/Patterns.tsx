@@ -1,9 +1,11 @@
-import { CircleCheck, Clock, Puzzle, Target } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock, Puzzle, Target } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import Section from "@/components/ui/Section";
-import { getInterviewTaskTypes, getQueryPatterns } from "@/lib/content";
+import { cx, focusRing } from "@/components/ui/styles";
+import { getInterviewTaskTypes, getQueryPatterns, lessonPath } from "@/lib/content";
 import { getLocalized, t } from "@/lib/i18n";
 import type { Locale, PatternItem } from "@/types/content";
 
@@ -45,11 +47,26 @@ function PatternList({
         {items.map((item) => {
           const live = item.status === "live";
           const StatusIcon = live ? CircleCheck : Clock;
+          const title = getLocalized(item.title, locale);
           return (
-            <li key={item.id} className="flex gap-3 px-6 py-4">
+            // The whole row is clickable: the title link stretches over it.
+            <li key={item.id} className="relative flex gap-3 px-6 py-4">
               <StatusIcon aria-hidden className={`mt-0.5 size-4.5 shrink-0 ${live ? "text-accent" : "text-fg-muted"}`} />
               <div className="min-w-0 flex-1">
-                <p className={`font-medium ${live ? "text-fg" : "text-fg-muted"}`}>{getLocalized(item.title, locale)}</p>
+                {item.lesson ? (
+                  <Link
+                    href={lessonPath(locale, item.lesson.track, item.lesson.module, item.lesson.lesson)}
+                    className={cx(
+                      "group inline-flex items-center gap-1.5 rounded-sm font-medium text-fg transition-colors after:absolute after:inset-0 hover:text-accent motion-reduce:transition-none",
+                      focusRing,
+                    )}
+                  >
+                    {title}
+                    <ArrowRight aria-hidden className="size-4 text-fg-muted transition-colors group-hover:text-accent motion-reduce:transition-none" />
+                  </Link>
+                ) : (
+                  <p className={`font-medium ${live ? "text-fg" : "text-fg-muted"}`}>{title}</p>
+                )}
                 <p className="mt-1 text-sm leading-6 text-fg-muted">{getLocalized(item.description, locale)}</p>
               </div>
               <Badge variant={live ? "accent" : "outline"} className="h-fit shrink-0">

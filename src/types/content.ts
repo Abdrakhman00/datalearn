@@ -49,6 +49,8 @@ export interface Module {
 export interface Lesson {
   id: string;
   title: LocalizedText;
+  /** Meta description for search engines and link previews. Under 155 characters. */
+  description: LocalizedText;
   access: Access;
   /** Rough reading + practice time, in minutes. */
   minutes?: number;
@@ -92,6 +94,8 @@ export interface PatternItem {
   title: LocalizedText;
   description: LocalizedText;
   status: Status;
+  /** The lesson that teaches it (live items). */
+  lesson?: { track: string; module: string; lesson: string };
 }
 
 export type RoadmapStatus = "done" | "next" | "later";
@@ -147,6 +151,6 @@ export interface Author {
   /** Path under /public, or null for the placeholder avatar. */
   photo: string | null;
   story: LocalizedText[];
-  /** href null = not set yet (shown as a placeholder). */
-  links: { label: string; href: string | null }[];
+  /** Only real links: none is shown as "coming soon". */
+  links: { label: string; href: string }[];
 }

@@ -21,6 +21,7 @@ import {
 } from "@/lib/content";
 import { getLocalized, isLocale, t, type TranslationKey } from "@/lib/i18n";
 import { getLessonOutline } from "@/lib/outline";
+import { OG_IMAGE, SITE_NAME } from "@/lib/site";
 import type { Access } from "@/types/content";
 
 type Props = PageProps<"/[locale]/learn/[track]/[module]/[lesson]">;
@@ -51,8 +52,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const track = getTrack(trackId);
   const lesson = getLesson(trackId, moduleId, lessonId);
   if (!isLocale(locale) || !track || !lesson) return {};
+  // Metadata merges shallowly: openGraph and twitter here replace the root
+  // layout ones, so they are written out in full.
+  const title = `${getLocalized(lesson.title, locale)} — ${getLocalized(track.title, locale)} · ${SITE_NAME}`;
+  const description = getLocalized(lesson.description, locale);
+  const url = lessonPath(locale, trackId, moduleId, lessonId);
   return {
-    title: `${getLocalized(lesson.title, locale)} — ${getLocalized(track.title, locale)}`,
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      title,
+      description,
+      url,
+      locale: "en_US",
+      images: [OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE] },
   };
 }
 

@@ -1,4 +1,4 @@
-import { CircleQuestionMark, Dumbbell, Map as MapIcon, Search } from "lucide-react";
+import { CircleQuestionMark, Dumbbell, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import AuthButton from "@/components/layout/AuthButton";
@@ -6,13 +6,11 @@ import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import LearnMenu from "@/components/layout/LearnMenu";
 import Logo from "@/components/layout/Logo";
 import MobileMenu from "@/components/layout/MobileMenu";
-import Badge from "@/components/ui/Badge";
+import SearchDialog from "@/components/layout/SearchDialog";
 import Button from "@/components/ui/Button";
-import Kbd from "@/components/ui/Kbd";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import Tooltip from "@/components/ui/Tooltip";
 import { cx, focusRing } from "@/components/ui/styles";
-import { getCatalog, trackPath } from "@/lib/content";
+import { getCatalog, getLessonSearchIndex, trackPath } from "@/lib/content";
 import { t } from "@/lib/i18n";
 import type { Locale } from "@/types/content";
 
@@ -27,6 +25,7 @@ export default function Header({ locale }: { locale: Locale }) {
   const roadmapHref = `${home}#roadmap`;
   const faqHref = `${home}#faq`;
   const startHref = trackPath(locale, "sql");
+  const practiceHref = `${startHref}#interview-practice`;
 
   return (
     <header className="sticky top-0 z-40">
@@ -44,11 +43,10 @@ export default function Header({ locale }: { locale: Locale }) {
             roadmapHref={roadmapHref}
             triggerClassName={navItem}
           />
-          <span aria-disabled="true" className="inline-flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-fg-muted">
+          <Link href={practiceHref} className={navItem}>
             <Dumbbell aria-hidden className="size-4" />
             {t(locale, "nav.practice")}
-            <Badge variant="outline">{t(locale, "nav.soon")}</Badge>
-          </span>
+          </Link>
           <Link href={roadmapHref} className={navItem}>
             <MapIcon aria-hidden className="size-4" />
             {t(locale, "nav.roadmap")}
@@ -60,21 +58,8 @@ export default function Header({ locale }: { locale: Locale }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <Tooltip content={t(locale, "nav.searchSoon")}>
-            <button
-              type="button"
-              aria-disabled="true"
-              aria-label={t(locale, "nav.search")}
-              className={cx(
-                "hidden h-9 cursor-not-allowed items-center gap-2 rounded-btn border border-line bg-surface px-3 text-sm text-fg-muted md:inline-flex",
-                focusRing,
-              )}
-            >
-              <Search aria-hidden className="size-4" />
-              <Kbd>/</Kbd>
-            </button>
-          </Tooltip>
-          <ThemeToggle locale={locale} className="hidden lg:inline-flex" />
+          <SearchDialog locale={locale} items={getLessonSearchIndex(locale)} />
+          <ThemeToggle locale={locale} className="max-lg:hidden" />
           {/* usePathname may suspend under Cache Components for unknown params. */}
           <Suspense fallback={null}>
             <LanguageSwitcher locale={locale} />
@@ -82,7 +67,8 @@ export default function Header({ locale }: { locale: Locale }) {
           <Suspense fallback={<span aria-hidden className="inline-block size-9" />}>
             <AuthButton locale={locale} />
           </Suspense>
-          <Button href={startHref} pill size="sm" className="hidden sm:inline-flex">
+          {/* max-sm:hidden, not "hidden sm:inline-flex": Button already sets inline-flex, which would win over hidden. */}
+          <Button href={startHref} pill size="sm" className="max-sm:hidden">
             {t(locale, "nav.startLearning")}
           </Button>
           <MobileMenu
@@ -90,6 +76,7 @@ export default function Header({ locale }: { locale: Locale }) {
             sections={sections}
             roadmapHref={roadmapHref}
             faqHref={faqHref}
+            practiceHref={practiceHref}
             startHref={startHref}
           />
         </div>

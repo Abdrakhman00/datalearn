@@ -102,6 +102,25 @@ export default function StepPlayer({
   const progress = totalSteps > 1 ? (currentStep / last) * 100 : 100;
   const label = (key: TranslationKey) => t(locale, key);
 
+  // Rendered in one of two places depending on screen width; the other copy is display:none.
+  const speedGroup = (className: string) => (
+    <div role="group" aria-label={label("player.speed")} className={`gap-1 ${className}`}>
+      {SPEEDS.map((s) => (
+        <button
+          key={s}
+          type="button"
+          onClick={() => setSpeed(s)}
+          aria-pressed={speed === s}
+          className={`h-8 rounded-md px-2.5 font-mono text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none ${
+            speed === s ? "bg-accent-soft text-accent" : "text-fg-muted hover:text-fg"
+          }`}
+        >
+          {s}x
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div ref={rootRef} role="group" aria-label={label("player.controls")} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -129,21 +148,7 @@ export default function StepPlayer({
           </button>
         </div>
 
-        <div role="group" aria-label={label("player.speed")} className="flex gap-1">
-          {SPEEDS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setSpeed(s)}
-              aria-pressed={speed === s}
-              className={`h-8 rounded-md px-2.5 font-mono text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none ${
-                speed === s ? "bg-accent-soft text-accent" : "text-fg-muted hover:text-fg"
-              }`}
-            >
-              {s}x
-            </button>
-          ))}
-        </div>
+        {speedGroup("hidden sm:flex")}
       </div>
 
       <div className="flex items-center gap-3">
@@ -159,6 +164,8 @@ export default function StepPlayer({
         <span className="shrink-0 text-xs tabular-nums text-fg-muted">
           {t(locale, "player.stepOf", { current: currentStep + 1, total: totalSteps })}
         </span>
+        {/* Phones: speed sits on this row, so the player is two rows tall. */}
+        {speedGroup("flex sm:hidden")}
       </div>
       <p className="hidden text-xs text-fg-muted sm:block">{label("player.keyboardHint")}</p>
     </div>

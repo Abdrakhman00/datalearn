@@ -6,6 +6,7 @@ import type { Lesson } from "@/types/content";
 const practice: Lesson = {
   id: "practice",
   title: { en: "Practice: GROUP BY" },
+  description: { en: "Practice SQL GROUP BY: predict every group and number a query returns, then build grouping queries with HAVING that get checked." },
   access: "free",
   minutes: 15,
   steps: [

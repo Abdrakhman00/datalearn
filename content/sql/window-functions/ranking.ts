@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const ranking: Lesson = {
   id: "ranking",
   title: { en: "Ranking: ROW_NUMBER, RANK and DENSE_RANK" },
+  description: { en: "Number and rank rows in SQL with ROW_NUMBER, RANK and DENSE_RANK. See how each handles ties, and rank inside groups." },
   access: "free",
   minutes: 10,
   steps: [

@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const aggregates: Lesson = {
   id: "aggregates",
   title: { en: "Aggregate functions: many rows, one answer" },
+  description: { en: "SQL aggregate functions COUNT, SUM, AVG, MIN and MAX turn many rows into one answer. See how they skip NULLs, then practice." },
   access: "free",
   minutes: 8,
   steps: [

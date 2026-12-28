@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const scalarSubquery: Lesson = {
   id: "scalar-subquery",
   title: { en: "Subqueries: a query inside a query" },
+  description: { en: "Put a query inside a query: compare every row with an average computed by a SQL subquery, and learn why it must return one value." },
   access: "free",
   minutes: 8,
   steps: [

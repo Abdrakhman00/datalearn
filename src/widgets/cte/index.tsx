@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { t, type TranslationKey } from "@/lib/i18n";
 import type { Locale } from "@/types/content";
+import StepDock, { NARRATION_BOX, NARRATION_TEXT } from "@/widgets/_shared/StepDock";
 import StepPlayer from "@/widgets/_shared/StepPlayer";
 import { usePreviewLoop } from "@/widgets/_shared/usePreviewLoop";
 import { DEFAULT_QUERY, TABLES, type TableId } from "@/widgets/cte/data";
@@ -87,37 +88,39 @@ function CteFull({ locale, source, query }: DataProps) {
         <SqlBlock lines={sqlLines} active={activeParts(frame.phase)} />
       </div>
 
-      <div className="rounded-xl bg-surface-2 p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">{t(locale, `cte.phase.${frame.phase}` as TranslationKey)}</p>
-          {step < last && (
-            <button
-              type="button"
-              onClick={() => setStep(last)}
-              className={`shrink-0 rounded text-xs font-medium text-fg-muted underline underline-offset-2 hover:text-accent ${focusRing}`}
-            >
-              {t(locale, "cte.skipToResult")}
-            </button>
-          )}
+      <StepDock step={step}>
+        <div data-narration className={NARRATION_BOX}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold tracking-wider text-accent uppercase">{t(locale, `cte.phase.${frame.phase}` as TranslationKey)}</p>
+            {step < last && (
+              <button
+                type="button"
+                onClick={() => setStep(last)}
+                className={`shrink-0 rounded text-xs font-medium text-fg-muted underline underline-offset-2 hover:text-accent ${focusRing}`}
+              >
+                {t(locale, "cte.skipToResult")}
+              </button>
+            )}
+          </div>
+          <p aria-live="polite" className={NARRATION_TEXT}>
+            {narrationText(frame.narration, locale)}
+          </p>
         </div>
-        <p aria-live="polite" className="mt-2 min-h-[8rem] text-lg leading-8 text-fg sm:min-h-[5.5rem] sm:text-xl sm:leading-9">
-          {narrationText(frame.narration, locale)}
-        </p>
-      </div>
+
+        <StepPlayer
+          totalSteps={trace.frames.length}
+          currentStep={Math.min(step, last)}
+          onStepChange={setStep}
+          locale={locale}
+          scopeRef={rootRef}
+          baseIntervalMs={2800}
+        />
+      </StepDock>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <SourcePanel table={source} query={query} frame={frame} locale={locale} />
         <TempPanel table={cte} query={query} frame={frame} locale={locale} />
       </div>
-
-      <StepPlayer
-        totalSteps={trace.frames.length}
-        currentStep={Math.min(step, last)}
-        onStepChange={setStep}
-        locale={locale}
-        scopeRef={rootRef}
-        baseIntervalMs={2800}
-      />
 
       <ResultTable frame={frame} columns={outerColumns(query)} locale={locale} />
       <Legend locale={locale} />

@@ -111,6 +111,28 @@ export interface CatalogItem {
   lessonCount: number;
 }
 
+export interface LessonSearchItem {
+  href: string;
+  title: string;
+  /** "Track · Module", shown under the title and searched too. */
+  context: string;
+}
+
+/** Every lesson of every live module, in course order, for header search. */
+export function getLessonSearchIndex(locale: Locale): LessonSearchItem[] {
+  return tracks.flatMap((track) =>
+    track.modules
+      .filter((m) => m.status === "live")
+      .flatMap((m) =>
+        m.lessons.map((l) => ({
+          href: lessonPath(locale, track.id, m.id, l.id),
+          title: getLocalized(l.title, locale),
+          context: `${getLocalized(track.title, locale)} · ${getLocalized(m.title, locale)}`,
+        })),
+      ),
+  );
+}
+
 export interface CatalogSection {
   id: CategoryId;
   title: string;
@@ -195,7 +217,8 @@ export function privacyPath(locale: Locale): string {
   return `/${locale}/privacy`;
 }
 
-export function getAuthor(): Author {
+/** Null while the author block is hidden. */
+export function getAuthor(): Author | null {
   return author;
 }
 

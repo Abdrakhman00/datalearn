@@ -96,7 +96,9 @@ export default function LessonBar({ locale, nav, prev, next }: Props) {
           aria-label={t(locale, "lesson.lessonNav")}
           className="mx-auto flex h-14 max-w-[100rem] items-center justify-between gap-2 px-3 sm:px-5"
         >
-          <div className="flex min-w-0 flex-1 items-center gap-1">
+          {/* Phones: the three groups keep their natural width and justify-between
+              spaces them out. From md the side groups share the free space for titles. */}
+          <div className="flex items-center gap-1 md:min-w-0 md:flex-1">
             {prev ? (
               <Link href={prev.href} className={barButton} aria-label={`${t(locale, "lesson.previous")}: ${prev.title}`}>
                 <ChevronLeft aria-hidden className="size-4 shrink-0" />
@@ -129,7 +131,7 @@ export default function LessonBar({ locale, nav, prev, next }: Props) {
             <span className="sm:hidden">{t(locale, done ? "lesson.completedShort" : "lesson.markCompleteShort")}</span>
           </button>
 
-          <div className="flex min-w-0 flex-1 justify-end">
+          <div className="flex justify-end md:min-w-0 md:flex-1">
             <Link
               href={next ? next.href : nav.trackHref}
               onClick={() => markLessonComplete(key)}

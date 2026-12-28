@@ -14,7 +14,15 @@ const en = {
   "nav.soon": "Soon",
   "nav.free": "Free",
   "nav.search": "Search",
-  "nav.searchSoon": "Search coming soon",
+  "nav.searchLessons": "Search lessons",
+
+  "search.label": "Search lessons",
+  "search.placeholder": "Search lessons…",
+  "search.hint": "Type part of a lesson title, like “JOIN” or “NULL”.",
+  "search.empty": "No lessons match “{query}”.",
+  "search.count": "{count} lessons found",
+  "search.countOne": "1 lesson found",
+  "search.close": "Close search",
   "nav.startLearning": "Start learning",
   "nav.openMenu": "Open menu",
   "nav.closeMenu": "Close menu",
@@ -24,14 +32,12 @@ const en = {
   "mega.roadmapLink": "see the roadmap",
   "mega.viewAll": "View all topics",
 
-  "announce.text": "Free SQL course: Basics + JOINs with interactive practice",
+  "announce.text": "The full SQL course is free right now, with interactive practice",
   "announce.cta": "Start lesson 1",
   "announce.dismiss": "Dismiss announcement",
 
   "footer.tagline": "Data courses and practice — hard topics made simple with step-by-step visualizations.",
   "footer.resources": "Resources",
-  "footer.contact": "Contact",
-  "footer.contactSoon": "Contact links coming soon",
   "footer.copyright": "© {year} DataLearn",
   "footer.privacy": "Privacy policy",
   // Accounts
@@ -156,20 +162,20 @@ const en = {
   // Landing: pricing
   "home.pricing.eyebrow": "Pricing",
   "home.pricing.title": "Start free",
-  "home.pricing.subtitle": "SQL Basics and JOINs are free. Pro adds the rest of SQL and interview practice.",
+  "home.pricing.subtitle": "The full SQL course is free right now. Pro is an early-access plan for the courses that come next.",
   "home.pricing.comingSoon": "Coming soon",
   "home.pricing.regular": "Regular price {price}",
 
   // Landing: author
   "home.author.eyebrow": "About the author",
   "home.author.title": "Who is behind DataLearn",
-  "home.author.subtitle": "Made by someone who teaches SQL to beginners every week.",
+  "home.author.subtitle": "The person behind the lessons.",
 
   // Landing: early access
   "home.early.eyebrow": "Early access",
   "home.early.title": "Get new courses, practice tasks and the SQL interview trainer first.",
   "home.early.subtitle": "One email when something new ships. No spam.",
-  "home.early.meanwhile": "Meanwhile, SQL Basics and JOINs are free to try:",
+  "home.early.meanwhile": "Meanwhile, the full SQL course is free:",
   "lead.label": "Your email",
   "lead.placeholder": "name@example.com",
   "lead.submit": "Notify me",

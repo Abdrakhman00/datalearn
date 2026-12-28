@@ -6,6 +6,7 @@ import type { Lesson } from "@/types/content";
 const warmUp: Lesson = {
   id: "warm-up",
   title: { en: "Warm-up: write real SQL" },
+  description: { en: "Warm up for SQL interviews: write real queries in a browser editor, run them on PostgreSQL and get every answer checked." },
   access: "free",
   minutes: 15,
   steps: [

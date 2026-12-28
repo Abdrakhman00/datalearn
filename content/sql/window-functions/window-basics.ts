@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const windowBasics: Lesson = {
   id: "window-basics",
   title: { en: "Window functions: aggregates that keep every row" },
+  description: { en: "SQL window functions add an aggregate to every row without GROUP BY. Learn OVER and PARTITION BY, and when window functions run." },
   access: "free",
   minutes: 9,
   steps: [

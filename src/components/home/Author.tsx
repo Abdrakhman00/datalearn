@@ -1,6 +1,5 @@
 import { UserRound } from "lucide-react";
 import Image from "next/image";
-import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import Section from "@/components/ui/Section";
 import { cx, focusRing } from "@/components/ui/styles";
@@ -10,6 +9,7 @@ import type { Locale } from "@/types/content";
 
 export default function Author({ locale }: { locale: Locale }) {
   const author = getAuthor();
+  if (!author) return null;
   const name = getLocalized(author.name, locale);
 
   return (
@@ -48,10 +48,10 @@ export default function Author({ locale }: { locale: Locale }) {
               <p key={i}>{getLocalized(p, locale)}</p>
             ))}
           </div>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {author.links.map((link) => (
-              <li key={link.label}>
-                {link.href ? (
+          {author.links.length > 0 && (
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {author.links.map((link) => (
+                <li key={link.label}>
                   <a
                     href={link.href}
                     target="_blank"
@@ -63,15 +63,10 @@ export default function Author({ locale }: { locale: Locale }) {
                   >
                     {link.label}
                   </a>
-                ) : (
-                  <span className="inline-flex h-8 items-center gap-2 rounded-full border border-dashed border-line-strong px-3 text-sm text-fg-muted">
-                    {link.label}
-                    <Badge variant="neutral">{t(locale, "nav.soon")}</Badge>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </Card>
     </Section>

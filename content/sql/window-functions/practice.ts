@@ -13,6 +13,7 @@ const byDay = [{ column: "day", dir: "ASC" as const }];
 const practice: Lesson = {
   id: "practice",
   title: { en: "Practice: window functions" },
+  description: { en: "Practice SQL window functions: predict rows and values with ranking, running totals and LAG, then write your own queries." },
   access: "free",
   minutes: 15,
   steps: [

@@ -6,6 +6,7 @@ import type { Lesson } from "@/types/content";
 const practice: Lesson = {
   id: "practice",
   title: { en: "Practice: subqueries and CTEs" },
+  description: { en: "Practice SQL subqueries and CTEs: predict rows and values, pick the queries that are correct, then write your own subqueries." },
   access: "free",
   minutes: 15,
   steps: [

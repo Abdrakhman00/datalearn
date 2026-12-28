@@ -6,6 +6,7 @@ import type { Lesson } from "@/types/content";
 const mockInterview: Lesson = {
   id: "mock-interview",
   title: { en: "Mock interview" },
+  description: { en: "A SQL mock interview: eight questions that each combine two or three techniques from the course. Write and check every query." },
   access: "free",
   minutes: 30,
   steps: [

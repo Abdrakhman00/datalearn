@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const leftJoin: Lesson = {
   id: "left-join",
   title: { en: "LEFT JOIN: keep every row on the left" },
+  description: { en: "SQL LEFT JOIN keeps every row of the left table. Find rows without a match with IS NULL, and see how WHERE can undo a LEFT JOIN." },
   access: "free",
   minutes: 9,
   steps: [

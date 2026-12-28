@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const selectColumns: Lesson = {
   id: "select-columns",
   title: { en: "Tables and SELECT" },
+  description: { en: "Learn how SQL tables are built from rows and columns, and pick exactly the columns you need with SELECT. Step through it, then write your first query." },
   access: "free",
   minutes: 6,
   steps: [

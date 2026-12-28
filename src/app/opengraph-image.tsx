@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OG_IMAGE } from "@/lib/site";
 
 // Social preview image (1200×630), used for every page unless a route adds
 // its own. Rendered once at build time.
@@ -16,9 +17,9 @@ const C = {
   accentSoft: "rgba(91, 140, 255, 0.12)", // --accent-soft
 };
 
-export const alt = "DataLearn — learn SQL by watching every step run";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const alt = OG_IMAGE.alt;
+export const size = { width: OG_IMAGE.width, height: OG_IMAGE.height };
+export const contentType = OG_IMAGE.type;
 
 const ROWS: [string, string, boolean][] = [
   ["Aigerim", "Laptop", true],

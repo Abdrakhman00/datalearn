@@ -19,6 +19,7 @@ interface Props {
   sections: CatalogSection[];
   roadmapHref: string;
   faqHref: string;
+  practiceHref: string;
   startHref: string;
 }
 
@@ -32,7 +33,7 @@ const rowClass = cx(
  * Hamburger + full-height drawer for screens below `lg`. Traps focus, locks
  * page scroll, closes on Escape, backdrop click and navigation.
  */
-export default function MobileMenu({ locale, sections, roadmapHref, faqHref, startHref }: Props) {
+export default function MobileMenu({ locale, sections, roadmapHref, faqHref, practiceHref, startHref }: Props) {
   const [open, setOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -193,11 +194,10 @@ export default function MobileMenu({ locale, sections, roadmapHref, faqHref, sta
               ))}
             </div>
 
-            <div aria-disabled="true" className="flex items-center gap-3 px-3 py-3 text-base font-medium text-fg-muted">
-              <Dumbbell aria-hidden className="size-5" />
-              <span className="flex-1">{t(locale, "nav.practice")}</span>
-              <Badge variant="outline">{t(locale, "nav.soon")}</Badge>
-            </div>
+            <Link href={practiceHref} onClick={() => close(false)} className={rowClass}>
+              <Dumbbell aria-hidden className="size-5 text-fg-muted" />
+              {t(locale, "nav.practice")}
+            </Link>
             <Link href={roadmapHref} onClick={() => close(false)} className={rowClass}>
               <MapIcon aria-hidden className="size-5 text-fg-muted" />
               {t(locale, "nav.roadmap")}

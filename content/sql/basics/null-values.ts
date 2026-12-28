@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const nullValues: Lesson = {
   id: "null-values",
   title: { en: "NULL: the missing value" },
+  description: { en: "What NULL means in SQL, why = NULL finds nothing, and how IS NULL, <> and ORDER BY treat missing values. Three common traps, explained." },
   access: "free",
   minutes: 10,
   steps: [

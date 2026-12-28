@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const joinPitfalls: Lesson = {
   id: "join-pitfalls",
   title: { en: "JOIN pitfalls: duplicates and NULL keys" },
+  description: { en: "Two SQL JOIN traps: one-to-many joins that multiply rows, and NULL keys that never match. Learn to spot both before you trust a result." },
   access: "free",
   minutes: 10,
   steps: [

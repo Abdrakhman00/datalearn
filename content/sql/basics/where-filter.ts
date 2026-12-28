@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const whereFilter: Lesson = {
   id: "where-filter",
   title: { en: "Filtering rows with WHERE" },
+  description: { en: "Filter rows with SQL WHERE: comparisons, AND and OR, case-sensitive text and why AND runs before OR. Watch every row get checked." },
   access: "free",
   minutes: 8,
   steps: [

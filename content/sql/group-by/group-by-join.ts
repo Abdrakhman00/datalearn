@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const groupByJoin: Lesson = {
   id: "group-by-join",
   title: { en: "GROUP BY with JOIN: counting per customer" },
+  description: { en: "Count orders per customer with JOIN and GROUP BY, without losing customers who have zero orders. A common analytics and interview question." },
   access: "free",
   minutes: 10,
   steps: [

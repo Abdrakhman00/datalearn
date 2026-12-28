@@ -23,7 +23,7 @@ export default async function Footer({ locale }: { locale: Locale }) {
   return (
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2 lg:col-span-1">
             <Logo locale={locale} />
             <p className="mt-4 max-w-xs text-sm leading-6 text-fg-muted">{t(locale, "footer.tagline")}</p>
@@ -70,11 +70,6 @@ export default async function Footer({ locale }: { locale: Locale }) {
               </li>
             </ul>
           </nav>
-
-          <div>
-            <h2 className={headingClass}>{t(locale, "footer.contact")}</h2>
-            <p className="mt-4 text-sm text-fg-muted">{t(locale, "footer.contactSoon")}</p>
-          </div>
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">

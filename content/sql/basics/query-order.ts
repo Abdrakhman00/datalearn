@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const queryOrder: Lesson = {
   id: "query-order",
   title: { en: "The order SQL really runs in" },
+  description: { en: "SQL runs FROM, WHERE, SELECT, ORDER BY and LIMIT in a different order than you write them. See why aliases fail in WHERE but work in ORDER BY." },
   access: "free",
   minutes: 7,
   steps: [

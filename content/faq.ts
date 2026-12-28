@@ -12,7 +12,7 @@ export const faq: FaqItem[] = [
     id: "free",
     question: { en: "What is free?" },
     answer: {
-      en: "The SQL Basics module (with practice tasks) and the JOINs module are free, with no sign-up. Your progress is saved in this browser.",
+      en: "The full SQL course is free right now — all six modules, from Basics to Interview Practice, with practice tasks. No sign-up needed: your progress is saved in this browser, or in your account if you sign in.",
     },
   },
   {
@@ -31,7 +31,7 @@ export const faq: FaqItem[] = [
     id: "pro",
     question: { en: "When will Pro launch?" },
     answer: {
-      en: "There is no fixed date yet. Join the early-access list and you will hear first — and get the early-access price.",
+      en: "There is no fixed date yet. Pro is for the courses that come after SQL. Join the early-access list and you will hear first — and get the early-access price.",
     },
   },
   {

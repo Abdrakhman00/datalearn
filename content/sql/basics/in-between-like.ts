@@ -3,6 +3,7 @@ import type { Lesson } from "@/types/content";
 const inBetweenLike: Lesson = {
   id: "in-between-like",
   title: { en: "IN, BETWEEN and LIKE" },
+  description: { en: "Shorter SQL filters with IN, BETWEEN and LIKE: lists, ranges and text patterns, shown row by row with tasks to practice." },
   access: "free",
   minutes: 10,
   steps: [
