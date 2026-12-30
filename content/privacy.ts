@@ -6,9 +6,9 @@ import type { LegalDoc } from "@/types/content";
 // shown) before launch.
 export const privacyPolicy: LegalDoc = {
   title: { en: "Privacy policy" },
-  updated: "2026-12-26",
+  updated: "2026-12-28",
   summary: {
-    en: "Short version: we collect your email only if you give it to us or create an account, we count page visits without cookies, and your lesson progress stays in your browser unless you sign in to save it to your account. We don't sell data and we don't show ads.",
+    en: "Short version: we collect your email only if you give it to us (for updates or to unlock lessons) or create an account, we count page visits without cookies, and your lesson progress stays in your browser unless you sign in to save it to your account. We don't sell data and we don't show ads.",
   },
   operator: null,
   contactEmail: null,
@@ -25,7 +25,7 @@ export const privacyPolicy: LegalDoc = {
       title: { en: "What we collect" },
       body: {
         en: [
-          "**Your email address — only if you enter it.** When you sign up for updates, we store your email, where on the site you signed up (for example, \"early access\"), the site language and the date.",
+          "**Your email address — only if you enter it.** When you sign up for updates or enter your email to unlock lessons, we store your email, where on the site you entered it (for example, \"early access\" or the lesson unlock form), the site language, the date and whether you ticked \"Send me one short SQL lesson a week\". That box is unticked by default; unlocking lessons works without it.",
           "",
           "**Your account — only if you sign in.** When you sign in with an email link, we store your email address. When you sign in with Google, Google shares your email address and name with us; we don't get your Google password or access to anything else in your Google account. We also store when the account was created and when you last signed in.",
           "",
@@ -33,7 +33,7 @@ export const privacyPolicy: LegalDoc = {
           "",
           "**Your lesson progress.** Without an account, it stays in your browser's local storage and is never sent to us. When you sign in, we also store which lessons you completed, and when, in your account — so it's there on every device. Signing out removes the copy from that browser.",
           "",
-          "**Data that stays in your browser.** Your light or dark theme and dismissed announcements are saved in your browser's local storage. They are never sent to us; clearing your browser data removes them.",
+          "**Data that stays in your browser.** Your light or dark theme, dismissed announcements and the fact that you unlocked the lessons (not your email) are saved in your browser's local storage. They are never sent to us; clearing your browser data removes them.",
           "",
           "**Technical logs.** Our hosting provider processes technical data such as IP addresses and request details to deliver the pages and protect the site from abuse.",
         ].join("\n"),
@@ -44,7 +44,9 @@ export const privacyPolicy: LegalDoc = {
       title: { en: "How we use it" },
       body: {
         en: [
+          "- To unlock the full SQL course for you.",
           "- To email you when new lessons, practice tasks or courses go live, and about early access.",
+          "- If you ticked the box, to send you one short SQL lesson a week.",
           "- To let you sign in to your account.",
           "- To understand which lessons and pages help people learn, so we can improve them.",
           "- To keep the site secure and working.",

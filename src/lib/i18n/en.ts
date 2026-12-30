@@ -32,7 +32,7 @@ const en = {
   "mega.roadmapLink": "see the roadmap",
   "mega.viewAll": "View all topics",
 
-  "announce.text": "The full SQL course is free right now, with interactive practice",
+  "announce.text": "The full SQL course is free: start now, unlock every lesson with just your email",
   "announce.cta": "Start lesson 1",
   "announce.dismiss": "Dismiss announcement",
 
@@ -162,7 +162,7 @@ const en = {
   // Landing: pricing
   "home.pricing.eyebrow": "Pricing",
   "home.pricing.title": "Start free",
-  "home.pricing.subtitle": "The full SQL course is free right now. Pro is an early-access plan for the courses that come next.",
+  "home.pricing.subtitle": "The full SQL course is free. Start right away, then unlock the rest with just your email. Pro is an early-access plan for the courses that come next.",
   "home.pricing.comingSoon": "Coming soon",
   "home.pricing.regular": "Regular price {price}",
 
@@ -187,6 +187,14 @@ const en = {
   "lead.successTitle": "You're on the list!",
   "lead.success": "We'll email you when new lessons, practice tasks or the interview trainer go live.",
   "lead.honeypot": "Leave this field empty",
+  "lead.weekly": "Send me one short SQL lesson a week.",
+
+  // Lesson unlock card
+  "gate.title": "Keep learning for free",
+  "gate.body": "Enter your email to unlock the full SQL course. No password.",
+  "gate.submit": "Unlock lessons",
+  "gate.note": "Unlocks every lesson in this browser right away. Unsubscribe anytime.",
+  "gate.checking": "Loading lesson…",
 
   // Landing: FAQ
   "home.faq.eyebrow": "FAQ",
@@ -213,8 +221,7 @@ const en = {
   "track.completed": "Completed",
   "track.notCompleted": "Not completed yet",
   "access.free": "Free",
-  "access.registered": "Sign-in",
-  "access.paid": "Pro",
+  "access.email": "Free with email",
 
   "lesson.lessons": "Lessons",
   "lesson.next": "Next lesson",

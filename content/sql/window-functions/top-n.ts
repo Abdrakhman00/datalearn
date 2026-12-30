@@ -4,7 +4,6 @@ const topN: Lesson = {
   id: "top-n-per-group",
   title: { en: "Top N per group" },
   description: { en: "Top N per group, the classic SQL interview question: number rows per partition, keep the first ones, and handle ties correctly." },
-  access: "free",
   minutes: 9,
   steps: [
     {

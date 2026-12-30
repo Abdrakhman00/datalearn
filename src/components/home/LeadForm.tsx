@@ -1,7 +1,7 @@
 "use client";
 
-// Email sign-up form: POST /api/lead. Used by the Early access section and
-// by "lead" steps inside lessons.
+// Email sign-up form: POST /api/lead. Used by the Early access section, by
+// "lead" steps inside lessons and by the lesson unlock card (LessonGate).
 
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { useId, useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import { cx, focusRing } from "@/components/ui/styles";
 import { trackEvent } from "@/lib/analytics";
-import { t } from "@/lib/i18n";
+import { t, type TranslationKey } from "@/lib/i18n";
 import { EMAIL_MAX_LENGTH, EMAIL_PATTERN, type LeadSource } from "@/lib/lead";
 import type { Locale } from "@/types/content";
 
@@ -19,15 +19,27 @@ export default function LeadForm({
   locale,
   source,
   className,
+  submitLabel = "lead.submit",
+  note = "lead.note",
+  weeklyOptIn = false,
+  onSuccess,
 }: {
   locale: Locale;
   source: LeadSource;
   className?: string;
+  submitLabel?: TranslationKey;
+  /** Small print under the field. */
+  note?: TranslationKey;
+  /** Show the unticked "one short SQL lesson a week" checkbox. */
+  weeklyOptIn?: boolean;
+  /** Called after the email is saved, instead of showing the thank-you message. */
+  onSuccess?: () => void;
 }) {
   // Same path as privacyPath() in content.ts (client code doesn't import content).
   const privacyHref = `/${locale}/privacy`;
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState(""); // honeypot
+  const [weekly, setWeekly] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const id = useId();
   const inputId = `${id}-email`;
@@ -46,11 +58,13 @@ export default function LeadForm({
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: value, source, locale, company }),
+        body: JSON.stringify({ email: value, source, locale, company, weekly: weeklyOptIn && weekly }),
       });
       if (res.ok) {
-        setStatus("done");
-        trackEvent("lead_submitted", { source });
+        // Never send the email itself to analytics.
+        trackEvent("email_submitted", { source, weekly: weeklyOptIn && weekly });
+        if (onSuccess) onSuccess();
+        else setStatus("done");
         return;
       }
       const data: unknown = await res.json().catch(() => null);
@@ -101,14 +115,27 @@ export default function LeadForm({
           aria-invalid={status === "invalid" || undefined}
           aria-describedby={messageId}
           className={cx(
-            "h-12 min-w-0 flex-1 rounded-btn border bg-surface-2 px-4 text-base text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent",
+            "h-12 min-w-0 rounded-btn sm:flex-1 border bg-surface-2 px-4 text-base text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent",
             status === "invalid" ? "border-fg" : "border-line",
           )}
         />
         <Button type="submit" size="lg" disabled={status === "sending"}>
-          {t(locale, status === "sending" ? "lead.sending" : "lead.submit")}
+          {t(locale, status === "sending" ? "lead.sending" : submitLabel)}
         </Button>
       </div>
+
+      {weeklyOptIn && (
+        <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-sm leading-6 text-fg">
+          <input
+            type="checkbox"
+            name="weekly"
+            checked={weekly}
+            onChange={(e) => setWeekly(e.target.checked)}
+            className="mt-1 size-4 shrink-0 cursor-pointer accent-accent"
+          />
+          {t(locale, "lead.weekly")}
+        </label>
+      )}
 
       {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -130,7 +157,7 @@ export default function LeadForm({
           ? `⚠ ${t(locale, "lead.invalid")}`
           : status === "error"
             ? `⚠ ${t(locale, "lead.error")}`
-            : t(locale, "lead.note")}
+            : t(locale, note)}
       </p>
       <p className="mt-1 text-xs text-fg-muted">
         <Link

@@ -37,8 +37,9 @@ Target audience: beginners and people preparing for data analyst interviews.
   content/, never hardcoded in components.
 - Step types: "text" | "widget" | "quiz" | "lead". Rendered by StepRenderer
   with an exhaustive switch.
-- Lesson fields include: access ("free" | "registered" | "paid") and an
-  optional minutes estimate. Access enforcement comes later; display only now.
+- Lessons have an optional minutes estimate. Which lessons are open to
+  everyone and which unlock after an email is set in one file:
+  content/access.ts (enforced in the browser by LessonGate).
 - Adding a new track, module or lesson must NOT require changes to core
   platform code — only new content files and, if needed, a new widget.
 - Language: English only for now. All UI strings live in src/lib/i18n/en.ts;

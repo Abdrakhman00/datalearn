@@ -10,7 +10,6 @@ const joinsPractice: Lesson = {
   id: "practice",
   title: { en: "Practice: JOINs" },
   description: { en: "Practice SQL JOINs: predict which rows INNER, LEFT, RIGHT and FULL JOIN return on two datasets, then write JOIN queries that get checked." },
-  access: "free",
   minutes: 15,
   steps: [
     {

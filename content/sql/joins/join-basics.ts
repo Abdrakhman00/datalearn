@@ -4,7 +4,6 @@ const joinBasics: Lesson = {
   id: "join-basics",
   title: { en: "INNER JOIN: only the matches" },
   description: { en: "How SQL INNER JOIN matches rows from two tables by a key. Watch every pair get compared, see which rows are kept, then write a JOIN yourself." },
-  access: "free",
   minutes: 8,
   steps: [
     {

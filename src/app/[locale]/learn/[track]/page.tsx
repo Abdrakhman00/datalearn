@@ -7,7 +7,7 @@ import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import IconTile from "@/components/ui/IconTile";
 import { cx } from "@/components/ui/styles";
-import { getTrack, getTracks, lessonPath } from "@/lib/content";
+import { getLessonAccess, getTrack, getTracks, lessonPath } from "@/lib/content";
 import { getLocalized, isLocale, t, type TranslationKey } from "@/lib/i18n";
 import { getIcon } from "@/lib/icons";
 import type { Access, Lesson, Locale, Module, Track } from "@/types/content";
@@ -27,9 +27,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn/[t
 }
 
 const ACCESS: Record<Access, { label: TranslationKey; variant: "accent" | "outline" | "neutral" }> = {
-  free: { label: "access.free", variant: "accent" },
-  registered: { label: "access.registered", variant: "outline" },
-  paid: { label: "access.paid", variant: "neutral" },
+  open: { label: "access.free", variant: "accent" },
+  email: { label: "access.email", variant: "outline" },
 };
 
 const minutesOf = (lessons: Lesson[]) => lessons.reduce((sum, l) => sum + (l.minutes ?? 0), 0);
@@ -103,7 +102,7 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/learn/[
 function ModuleCard({ track, mod, index, locale }: { track: Track; mod: Module; index: number; locale: Locale }) {
   const title = getLocalized(mod.title, locale);
   const hasLessons = mod.status === "live" && mod.lessons.length > 0;
-  const free = hasLessons && mod.lessons.every((l) => l.access === "free");
+  const free = hasLessons; // every lesson is free; some just ask for an email first
   const minutes = minutesOf(mod.lessons);
 
   return (
@@ -169,7 +168,7 @@ function LessonRow({
   moduleId: string;
   locale: Locale;
 }) {
-  const access = ACCESS[lesson.access];
+  const access = ACCESS[getLessonAccess(trackId, moduleId, lesson.id)];
   return (
     <Link
       href={href}

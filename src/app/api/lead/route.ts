@@ -1,5 +1,7 @@
-// Lead capture: POST { email, source, locale } → a row in the Supabase
+// Lead capture: POST { email, source, locale, weekly } → a row in the Supabase
 // `leads` table, through Supabase's REST API (no SDK dependency).
+// `weekly` = the visitor ticked "Send me one short SQL lesson a week"
+// (column weekly_lessons, see supabase/leads.sql).
 //
 // Env (server only): SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY.
 // The key only needs INSERT on `leads` (row-level security: insert-only for
@@ -35,6 +37,7 @@ export async function POST(request: Request) {
 
   const source: string = LEAD_SOURCES.find((s) => s === body.source) ?? "unknown";
   const locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : null;
+  const weekly = body.weekly === true;
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -48,14 +51,24 @@ export async function POST(request: Request) {
   // Legacy anon keys are JWTs and also go in Authorization; new sb_ keys don't.
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
 
-  try {
-    const res = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/leads`, {
+  const insert = (row: Record<string, unknown>) =>
+    fetch(`${url.replace(/\/+$/, "")}/rest/v1/leads`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ email, source, locale }),
+      body: JSON.stringify(row),
       signal: AbortSignal.timeout(8_000),
     });
+
+  try {
+    // weekly_lessons is sent only when ticked; the column defaults to false.
+    let res = await insert(weekly ? { email, source, locale, weekly_lessons: true } : { email, source, locale });
+    if (res.status === 400 && weekly) {
+      // Most likely the weekly_lessons column hasn't been added yet: still save the email.
+      console.error("[lead] Insert with weekly_lessons failed (400); saved without it. Run supabase/leads.sql.");
+      res = await insert({ email, source, locale });
+    }
     // 409 = this email is already on the list: that's a success for the visitor.
+    // (The site can only insert, so an earlier weekly choice stays as it was.)
     if (res.ok || res.status === 409) return Response.json({ ok: true });
     console.error(`[lead] Supabase insert failed with status ${res.status}`);
     return fail(502, "storage_failed");

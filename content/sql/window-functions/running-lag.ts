@@ -4,7 +4,6 @@ const runningLag: Lesson = {
   id: "running-totals-lag",
   title: { en: "Running totals, LAG and LEAD" },
   description: { en: "Running totals with SUM() OVER, and LAG and LEAD to compare a row with its neighbour. Plus the ties trap in ORDER BY." },
-  access: "free",
   minutes: 10,
   steps: [
     {

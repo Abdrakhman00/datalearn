@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import LessonSidebar, { type CourseNavData } from "@/components/layout/LessonSidebar";
 import LessonBar from "@/components/lesson/LessonBar";
+import LessonGate from "@/components/lesson/LessonGate";
 import LessonNav from "@/components/lesson/LessonNav";
 import LessonToc from "@/components/lesson/LessonToc";
 import { ModuleLessonProgress } from "@/components/lesson/ProgressStatus";
@@ -12,6 +13,7 @@ import Badge from "@/components/ui/Badge";
 import { cx, focusRing } from "@/components/ui/styles";
 import {
   getAdjacentLessons,
+  getLessonAccess,
   getLesson,
   getModule,
   getTrack,
@@ -22,16 +24,17 @@ import {
 import { getLocalized, isLocale, t, type TranslationKey } from "@/lib/i18n";
 import { getLessonOutline } from "@/lib/outline";
 import { OG_IMAGE, SITE_NAME } from "@/lib/site";
-import type { Access } from "@/types/content";
+import type { Access, Step } from "@/types/content";
 
 type Props = PageProps<"/[locale]/learn/[track]/[module]/[lesson]">;
 
 const ARTICLE_ID = "lesson-article";
+/** How many steps of a locked lesson are shown before the unlock card. */
+const INTRO_STEPS = 1;
 
 const ACCESS: Record<Access, { label: TranslationKey; variant: "accent" | "outline" | "neutral" }> = {
-  free: { label: "access.free", variant: "accent" },
-  registered: { label: "access.registered", variant: "outline" },
-  paid: { label: "access.paid", variant: "neutral" },
+  open: { label: "access.free", variant: "accent" },
+  email: { label: "access.email", variant: "outline" },
 };
 
 export function generateStaticParams() {
@@ -114,7 +117,16 @@ export default async function LessonPage({ params }: Props) {
     m.lessons.map((l) => ({ key: `${track.id}/${m.id}/${l.id}`, href: l.href, title: l.title })),
   );
   const outline = getLessonOutline(lesson, locale);
-  const access = ACCESS[lesson.access];
+  const lessonAccess = getLessonAccess(track.id, mod.id, lesson.id);
+  const access = ACCESS[lessonAccess];
+  // Locked lessons show the introduction, then the unlock card (LessonGate).
+  const locked = lessonAccess === "email";
+  const renderStep = (step: Step, i: number) => (
+    // Text and quizzes stay readable (~70ch); widgets use the full column.
+    <div key={i} className={step.type === "widget" ? undefined : "max-w-[70ch]"}>
+      <StepRenderer step={step} locale={locale} headingIds={outline.idsByStep[i]} />
+    </div>
+  );
 
   return (
     <div className="relative">
@@ -178,12 +190,12 @@ export default async function LessonPage({ params }: Props) {
             </header>
 
             <div className="mt-10 space-y-12">
-              {lesson.steps.map((step, i) => (
-                // Text and quizzes stay readable (~70ch); widgets use the full column.
-                <div key={i} className={step.type === "widget" ? undefined : "max-w-[70ch]"}>
-                  <StepRenderer step={step} locale={locale} headingIds={outline.idsByStep[i]} />
-                </div>
-              ))}
+              {lesson.steps.slice(0, locked ? INTRO_STEPS : undefined).map((step, i) => renderStep(step, i))}
+              {locked && (
+                <LessonGate locale={locale} lessonKey={`${track.id}/${mod.id}/${lesson.id}`}>
+                  {lesson.steps.slice(INTRO_STEPS).map((step, i) => renderStep(step, i + INTRO_STEPS))}
+                </LessonGate>
+              )}
             </div>
 
             <LessonNav

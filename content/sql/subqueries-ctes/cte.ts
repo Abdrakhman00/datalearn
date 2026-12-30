@@ -4,7 +4,6 @@ const cte: Lesson = {
   id: "cte",
   title: { en: "From subquery to CTE: WITH" },
   description: { en: "Turn nested SQL subqueries into readable steps with WITH (CTEs): an average of totals, a subquery in FROM, and filtering a computed column." },
-  access: "free",
   minutes: 10,
   steps: [
     {

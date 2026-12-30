@@ -4,7 +4,6 @@ const groupBy: Lesson = {
   id: "group-by",
   title: { en: "GROUP BY: one row per group" },
   description: { en: "SQL GROUP BY gives one row per group: averages per department, counts per city. Watch rows collapse into groups and learn the golden rule." },
-  access: "free",
   minutes: 10,
   steps: [
     {

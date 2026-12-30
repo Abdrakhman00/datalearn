@@ -4,7 +4,6 @@ const orderByLimit: Lesson = {
   id: "order-by-limit",
   title: { en: "Sorting with ORDER BY and LIMIT" },
   description: { en: "Sort SQL results with ORDER BY, ASC and DESC, and keep the top rows with LIMIT. See the order change step by step, then write it yourself." },
-  access: "free",
   minutes: 8,
   steps: [
     {

@@ -262,3 +262,51 @@ export function useSolvedSql(taskId: string): string | null {
     () => null,
   );
 }
+
+// ---------------------------------------------------------------- email unlock
+
+// Set once the visitor has left an email (see content/access.ts for which
+// lessons need it). Only a flag is stored here, never the email itself. If
+// storage is blocked, the unlock lasts until the page closes.
+
+const UNLOCK_KEY = "datalearn:lessons-unlocked";
+const unlockListeners = new Set<() => void>();
+let unlockedInMemory = false;
+
+export function areLessonsUnlocked(): boolean {
+  if (typeof window === "undefined") return false;
+  if (unlockedInMemory) return true;
+  try {
+    return window.localStorage.getItem(UNLOCK_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function unlockLessons(): void {
+  if (typeof window === "undefined") return;
+  unlockedInMemory = true;
+  try {
+    window.localStorage.setItem(UNLOCK_KEY, "1");
+  } catch {
+    // blocked: unlocked for this page only
+  }
+  unlockListeners.forEach((l) => l());
+}
+
+function subscribeUnlock(listener: () => void): () => void {
+  unlockListeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === UNLOCK_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    unlockListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** React hook: true once unlocked; null on the server and during hydration (not known yet). */
+export function useLessonsUnlocked(): boolean | null {
+  return useSyncExternalStore(subscribeUnlock, areLessonsUnlocked, () => null);
+}

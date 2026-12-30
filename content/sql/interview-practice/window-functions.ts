@@ -7,7 +7,6 @@ const windowFunctions: Lesson = {
   id: "window-functions",
   title: { en: "Interview: window functions" },
   description: { en: "SQL interview questions on window functions: top N per group, running totals and change from the previous row." },
-  access: "free",
   minutes: 20,
   steps: [
     {

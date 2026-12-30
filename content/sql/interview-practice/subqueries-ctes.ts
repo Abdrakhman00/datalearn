@@ -7,7 +7,6 @@ const subqueriesCtes: Lesson = {
   id: "subqueries-ctes",
   title: { en: "Interview: subqueries and CTEs" },
   description: { en: "SQL interview questions that need subqueries and CTEs: above average, highest per group and second-highest value." },
-  access: "free",
   minutes: 20,
   steps: [
     {

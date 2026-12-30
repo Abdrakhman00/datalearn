@@ -4,7 +4,6 @@ const having: Lesson = {
   id: "having",
   title: { en: "HAVING: filtering groups, not rows" },
   description: { en: "Filter groups with SQL HAVING, not WHERE. See why WHERE can't use AVG, the full order a query runs in, and WHERE and HAVING together." },
-  access: "free",
   minutes: 9,
   steps: [
     {

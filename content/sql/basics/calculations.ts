@@ -6,7 +6,6 @@ const calculations: Lesson = {
   id: "calculations",
   title: { en: "Calculations: AS, arithmetic and ROUND" },
   description: { en: "Calculate new columns in SQL: arithmetic, names with AS, the integer division trap and ROUND. Watch each row get its value, then practice." },
-  access: "free",
   minutes: 9,
   steps: [
     {

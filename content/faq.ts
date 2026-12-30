@@ -12,7 +12,7 @@ export const faq: FaqItem[] = [
     id: "free",
     question: { en: "What is free?" },
     answer: {
-      en: "The full SQL course is free right now — all six modules, from Basics to Interview Practice, with practice tasks. No sign-up needed: your progress is saved in this browser, or in your account if you sign in.",
+      en: "The full SQL course is free — all six modules, from Basics to Interview Practice. SQL Basics and the first two JOINs lessons open right away. For every other lesson, enter your email once (no password) and the whole course unlocks in this browser. Your progress is saved in this browser, or in your account if you sign in.",
     },
   },
   {

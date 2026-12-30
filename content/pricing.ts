@@ -7,12 +7,13 @@ export const plans: PricingPlan[] = [
   {
     id: "free",
     name: { en: "Free" },
-    description: { en: "The full SQL course, free right now." },
+    description: { en: "The full SQL course, free." },
     status: "live",
     price: 0,
-    priceNote: { en: "No sign-up needed" },
+    priceNote: { en: "No password, no card" },
     features: [
-      { en: "All SQL modules, from Basics to Interview Practice" },
+      { en: "SQL Basics and the first JOINs lessons: open right away" },
+      { en: "Every other SQL lesson: unlocked with your email" },
       { en: "Step-by-step visualizations" },
       { en: "SQL tasks checked in your browser" },
       { en: "Progress saved in your browser, or in your account" },

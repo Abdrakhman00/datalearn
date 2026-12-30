@@ -4,7 +4,6 @@ const inNotIn: Lesson = {
   id: "in-not-in",
   title: { en: "IN and NOT IN — and the NULL trap" },
   description: { en: "Filter with SQL IN and NOT IN subqueries, and avoid the NULL trap that makes NOT IN return no rows at all. With a safe fix." },
-  access: "free",
   minutes: 10,
   steps: [
     {

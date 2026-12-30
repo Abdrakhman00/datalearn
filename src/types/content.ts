@@ -6,7 +6,8 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 // Every content string must provide a value for each supported locale.
 export type LocalizedText = Record<Locale, string>;
 
-export type Access = "free" | "registered" | "paid";
+/** "open": anyone can read it. "email": free, unlocked after the visitor enters an email. Set in content/access.ts. */
+export type Access = "open" | "email";
 
 /** Topic color token name (see --topic-* in globals.css). */
 export type TopicColor = "blue" | "indigo" | "violet" | "cyan" | "sky" | "fuchsia";
@@ -51,7 +52,6 @@ export interface Lesson {
   title: LocalizedText;
   /** Meta description for search engines and link previews. Under 155 characters. */
   description: LocalizedText;
-  access: Access;
   /** Rough reading + practice time, in minutes. */
   minutes?: number;
   steps: Step[];

@@ -1,3 +1,4 @@
+import { openLessons } from "@content/access";
 import { author } from "@content/author";
 import { categories } from "@content/catalog";
 import { faq } from "@content/faq";
@@ -10,6 +11,7 @@ import { tracks } from "@content/index";
 import { getLocalized } from "@/lib/i18n";
 import type { IconName } from "@/lib/icons";
 import type {
+  Access,
   Author,
   CategoryId,
   FaqItem,
@@ -36,6 +38,12 @@ export function lessonPath(
   lessonId: string,
 ): string {
   return `/${locale}/learn/${trackId}/${moduleId}/${lessonId}`;
+}
+
+/** Whether a lesson is open to everyone or unlocked with an email (content/access.ts). */
+export function getLessonAccess(trackId: string, moduleId: string, lessonId: string): Access {
+  const key = `${trackId}/${moduleId}/${lessonId}`;
+  return openLessons.some((p) => p === key || (p.endsWith("/*") && key.startsWith(p.slice(0, -1)))) ? "open" : "email";
 }
 
 /** First lesson of a track (its first module that has lessons), or the track page. */
@@ -179,7 +187,8 @@ export function getCatalog(locale: Locale): CatalogSection[] {
             color: m.color,
             status: live ? "live" : "soon",
             href: live ? `${trackPath(locale, track.id)}#${m.id}` : null,
-            free: m.lessons.length > 0 && m.lessons.every((l) => l.access === "free"),
+            // Every lesson is free; some just ask for an email first.
+            free: m.lessons.length > 0,
             lessonCount: m.lessons.length,
           };
         });

@@ -8,7 +8,6 @@ const joinsGrouping: Lesson = {
   id: "joins-grouping",
   title: { en: "Interview: joins and grouping" },
   description: { en: "SQL interview questions on joins and grouping: totals per customer, customers without orders and shares, with the usual traps." },
-  access: "free",
   minutes: 20,
   steps: [
     {

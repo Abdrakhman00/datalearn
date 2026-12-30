@@ -15,7 +15,6 @@ const caseCoalesce: Lesson = {
   id: "case-coalesce",
   title: { en: "CASE WHEN and COALESCE" },
   description: { en: "Label rows with SQL CASE WHEN and replace NULLs with COALESCE. Watch each value get computed, and learn why the order of WHENs matters." },
-  access: "free",
   minutes: 10,
   steps: [
     {

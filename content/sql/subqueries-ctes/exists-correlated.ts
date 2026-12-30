@@ -4,7 +4,6 @@ const existsCorrelated: Lesson = {
   id: "exists-correlated",
   title: { en: "Correlated subqueries and EXISTS" },
   description: { en: "Correlated subqueries run once per row; EXISTS and NOT EXISTS check whether a match exists. Learn when to use each in SQL." },
-  access: "free",
   minutes: 10,
   steps: [
     {

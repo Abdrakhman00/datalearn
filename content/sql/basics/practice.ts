@@ -7,7 +7,6 @@ const practice: Lesson = {
   id: "practice",
   title: { en: "Practice: SQL Basics" },
   description: { en: "Practice SQL basics: predict which rows a query returns, then build SELECT, WHERE, ORDER BY and LIMIT queries that are checked instantly." },
-  access: "free",
   minutes: 15,
   steps: [
     {

@@ -4,7 +4,6 @@ const distinct: Lesson = {
   id: "distinct",
   title: { en: "DISTINCT: each value once" },
   description: { en: "Remove duplicate rows with SQL DISTINCT. See how it compares whole rows, how it treats NULLs, and practice on real tasks." },
-  access: "free",
   minutes: 7,
   steps: [
     {

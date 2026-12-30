@@ -4,7 +4,6 @@ const rightFullJoin: Lesson = {
   id: "right-full-join",
   title: { en: "RIGHT and FULL OUTER JOIN" },
   description: { en: "RIGHT JOIN and FULL OUTER JOIN in SQL: keep every row on the right, or every row on both sides. Step through each, then practice." },
-  access: "free",
   minutes: 8,
   steps: [
     {
